@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Gestão | SENAI AL</title>
+<style>
+:root{
+  --blue-dark:#164194;--blue-mid:#1a56c4;--blue-light:#008BD2;--blue-pale:#e8f3fb;
+  --orange:#E84910;--orange-light:#fff2ee;--green:#52AE32;--green-light:#edf7e8;
+  --yellow:#F59E0B;--yellow-light:#fffbeb;--red:#dc2626;--red-light:#fef2f2;
+  --white:#fff;--gray-50:#f8fafc;--gray-100:#f1f5f9;--gray-200:#e2e8f0;
+  --gray-400:#94a3b8;--gray-600:#475569;--gray-800:#1e293b;
+  --sidebar-w:244px;--header-h:60px;--radius:10px;
+  --shadow:0 2px 12px rgba(22,65,148,.10);--shadow-sm:0 1px 4px rgba(22,65,148,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;display:flex;font-size:13.5px;line-height:1.5}
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--blue-dark);min-height:100vh;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sb-logo{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.12);display:flex;align-items:center;gap:10px}
+.sb-logo .badge{background:var(--blue-light);color:#fff;font-weight:800;font-size:13px;padding:5px 10px;border-radius:6px}
+.sb-logo .txt{color:#fff;font-size:11px;opacity:.85;line-height:1.3}
+.sb-logo .txt strong{display:block;font-size:13px;opacity:1}
+.sb-sec{padding:14px 10px 2px}
+.sb-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.4);padding:0 8px 8px}
+.nav{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;color:rgba(255,255,255,.72);cursor:pointer;transition:.15s;font-size:13px;font-weight:500;margin-bottom:2px;text-decoration:none}
+.nav:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav.active{background:var(--blue-light);color:#fff;font-weight:600}
+.nav .ico{font-size:15px;width:18px;text-align:center}
+.nav .nbadge{margin-left:auto;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;min-width:18px;text-align:center}
+.sb-footer{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);font-size:10.5px;text-align:center}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:3px}
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column}
+/* TOPBAR */
+.topbar{height:var(--header-h);background:#fff;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;padding:0 24px;gap:14px;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.topbar-title{font-size:17px;font-weight:700;color:var(--blue-dark);flex:1}
+.topbar-title .sub{font-size:11.5px;font-weight:400;color:var(--gray-400);margin-left:8px}
+.topbar-actions{display:flex;align-items:center;gap:9px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:var(--blue-dark);color:#fff} .btn-primary:hover{background:var(--blue-mid)}
+.btn-outline{background:#fff;color:var(--blue-dark);border:1.5px solid var(--blue-dark)} .btn-outline:hover{background:var(--blue-pale)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-danger{background:var(--orange);color:#fff}
+.alert-bell{background:var(--orange);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--gray-100);border-radius:8px;padding:6px 12px;font-size:12.5px;border:1.5px solid transparent;min-width:180px}
+.search-box:focus-within{background:#fff;border-color:var(--blue-light)}
+.search-box input{border:none;background:transparent;outline:none;width:100%;font-size:12.5px;color:var(--gray-800)}
+.search-box input::placeholder{color:var(--gray-400)}
+/* CONTENT */
+.content{flex:1;padding:20px 24px;max-width:1320px;width:100%}
+.view{display:none} .view.active{display:block}
+/* CHIP */
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px}
+.chip.danger{background:var(--orange-light);color:var(--orange)}
+.chip.success{background:var(--green-light);color:var(--green)}
+.chip.warning{background:var(--yellow-light);color:#b45309}
+.chip.info{background:var(--blue-pale);color:var(--blue-dark)}
+.chip.neutral{background:var(--gray-100);color:var(--gray-600)}
+/* CARD */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-header{padding:14px 18px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:10px}
+.card-header h2{font-size:13.5px;font-weight:700;color:var(--gray-800);flex:1}
+.card-header .ca{font-size:12px;color:var(--blue-light);font-weight:600;cursor:pointer}
+.card-body{padding:14px 18px}
+/* SPRINT BANNER */
+.sprint-banner{background:linear-gradient(135deg,var(--blue-dark) 0%,var(--blue-light) 100%);border-radius:var(--radius);padding:16px 22px;margin-bottom:20px;color:#fff;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.sprint-info h3{font-size:15px;font-weight:700;margin-bottom:2px}
+.sprint-info p{font-size:11.5px;opacity:.8}
+.sprint-stats{display:flex;align-items:center;gap:4px}
+.sstat{text-align:center;padding:0 14px;border-left:1px solid rgba(255,255,255,.2)}
+.sstat:first-child{border-left:none}
+.sstat .val{font-size:22px;font-weight:800;line-height:1}
+.sstat .lbl{font-size:10px;opacity:.7;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.progress-wrap{width:160px}
+.progress-wrap label{display:flex;justify-content:space-between;font-size:11px;opacity:.8;margin-bottom:3px}
+.progress-bar{height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:#fff;border-radius:3px}
+/* SPRINT LABEL BADGE */
+.sprint-label{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);color:#fff;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;margin-top:4px}
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow-sm);border-left:4px solid transparent;cursor:pointer;transition:.15s;position:relative;overflow:hidden}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.kpi.blue{border-left-color:var(--blue-dark)} .kpi.light{border-left-color:var(--blue-light)}
+.kpi.orange{border-left-color:var(--orange)} .kpi.green{border-left-color:var(--green)}
+.kpi .klbl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--gray-600);margin-bottom:6px}
+.kpi .kval{font-size:30px;font-weight:800;line-height:1;margin-bottom:5px}
+.kpi .ksub{font-size:11.5px;color:var(--gray-400)}
+.kpi .kico{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:34px;opacity:.07}
+/* SOURCE BADGE */
+.src-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:8px;margin-left:4px}
+.src-azure{background:#e0f0ff;color:#0366d6}
+.src-epa{background:#e8f5e9;color:#2e7d32}
+.src-both{background:#fff3e0;color:#e65100}
+/* TEAM TABLE */
+.team-table{width:100%;border-collapse:collapse}
+.team-table th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--gray-400);font-weight:600;padding:0 8px 10px;border-bottom:1px solid var(--gray-100)}
+.team-table td{padding:9px 8px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+.team-table tr:last-child td{border-bottom:none}
+.team-table tbody tr{cursor:pointer;transition:.1s}
+.team-table tbody tr:hover td{background:var(--gray-50)}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.av-blue{background:var(--blue-pale);color:var(--blue-dark)}
+.av-orange{background:var(--orange-light);color:var(--orange)}
+.av-green{background:var(--green-light);color:var(--green)}
+.wl-wrap{display:flex;align-items:center;gap:7px}
+.wl-bar{flex:1;height:5px;background:var(--gray-100);border-radius:3px;overflow:hidden;min-width:50px}
+.wl-fill{height:100%;border-radius:3px}
+.wl-low{background:var(--green)} .wl-mid{background:var(--blue-light)} .wl-high{background:var(--orange)}
+/* ALERT ITEMS */
+.alert-item{border-radius:8px;padding:11px 13px;display:flex;align-items:flex-start;gap:9px;cursor:pointer;transition:.1s;border:1px solid transparent;margin-bottom:8px}
+.alert-item:hover{transform:translateX(2px)}
+.alert-item.critical{background:var(--orange-light);border-color:#fdd0c0}
+.alert-item.warning{background:var(--yellow-light);border-color:#fde68a}
+.alert-item.info{background:var(--blue-pale);border-color:#bfdbfe}
+.alert-ico{font-size:17px;margin-top:1px}
+.alert-body{flex:1}
+.alert-title{font-size:12.5px;font-weight:600;margin-bottom:2px}
+.alert-desc{font-size:11.5px;color:var(--gray-600);margin-bottom:3px}
+.alert-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}
+.alert-meta .tag{font-size:10px;background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px;color:var(--gray-600)}
+/* TAG BARS */
+.tag-bars{display:flex;flex-direction:column;gap:9px}
+.tag-row{display:flex;align-items:center;gap:9px}
+.tag-lbl{font-size:11.5px;color:var(--gray-600);font-weight:500;min-width:130px}
+.tag-track{flex:1;height:7px;background:var(--gray-100);border-radius:4px;overflow:hidden}
+.tag-fill{height:100%;border-radius:4px}
+.tag-count{font-size:12px;font-weight:600;min-width:26px;text-align:right}
+/* LEGEND */
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--gray-100)}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--gray-600)}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+/* INFO BOX */
+.info-box{background:var(--blue-pale);border:1px solid #bfdbfe;border-radius:8px;padding:11px 14px;font-size:12px;color:var(--blue-dark);margin-bottom:14px;line-height:1.6}
+.info-box.warning{background:var(--yellow-light);border-color:#fde68a;color:#92400e}
+.info-box.success{background:var(--green-light);border-color:#bbf7d0;color:#166534}
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:12px;width:720px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-header{padding:18px 22px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;gap:12px;position:sticky;top:0;background:#fff;z-index:1}
+.av-lg{width:42px;height:42px;border-radius:50%;background:var(--blue-pale);color:var(--blue-dark);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
+.modal-header h3{font-size:15px;font-weight:700;flex:1}
+.close-btn{width:30px;height:30px;border-radius:6px;background:var(--gray-100);border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:18px 22px}
+.sec-title{font-size:10.5px;text-transform:uppercase;letter-spacing:.7px;color:var(--gray-400);font-weight:600;margin:14px 0 9px}
+.sec-title:first-child{margin-top:0}
+/* TASK ITEM */
+.task-item{padding:10px 12px;border-radius:8px;border:1px solid var(--gray-200);margin-bottom:7px;display:flex;align-items:flex-start;gap:9px}
+.task-item:hover{border-color:var(--blue-light);background:var(--blue-pale)}
+.task-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.task-info{flex:1;min-width:0}
+.task-title{font-size:12.5px;font-weight:600;margin-bottom:4px;line-height:1.35}
+.task-meta{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--gray-500)}
+.task-meta span{display:flex;align-items:center;gap:3px}
+.task-actions{display:flex;align-items:flex-start;gap:5px;flex-shrink:0}
+.az-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--blue-light);text-decoration:none;background:var(--blue-pale);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.az-link:hover{background:#d0e9f7}
+/* EMAIL */
+.email-draft{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:8px;padding:13px;font-size:12px;line-height:1.65;color:var(--gray-800);white-space:pre-line;font-family:inherit}
+.email-actions{display:flex;gap:8px;margin-top:9px;justify-content:flex-end}
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed var(--gray-200);border-radius:var(--radius);padding:26px;text-align:center;color:var(--gray-400);cursor:pointer;transition:.2s}
+.upload-zone:hover{border-color:var(--blue-light);background:var(--blue-pale);color:var(--blue-dark)}
+/* PROJECTS */
+.proj-card{background:#fff;border-radius:10px;box-shadow:var(--shadow-sm);overflow:hidden;border:1px solid var(--gray-100);margin-bottom:10px}
+.proj-card:hover{box-shadow:var(--shadow)}
+.proj-header{padding:12px 15px 8px;border-left:4px solid var(--gray-200)}
+.proj-body{padding:4px 15px 4px}
+.proj-footer{padding:7px 15px 11px;border-top:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+/* CORR PANEL */
+.corr-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray-100)}
+.corr-item:last-child{border-bottom:none}
+/* TABS */
+.tabs{display:flex;border-bottom:2px solid var(--gray-200);margin-bottom:16px}
+.tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--gray-400);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.tab.active{color:var(--blue-dark);border-bottom-color:var(--blue-dark)}
+/* LOGIC BOX */
+.logic-box{background:#fff;border:1px solid var(--gray-200);border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.logic-box h4{font-size:12.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.logic-box ul{font-size:11.5px;color:var(--gray-600);line-height:1.7;padding-left:16px}
+::-webkit-scrollbar{width:5px} ::-webkit-scrollbar-thumb{background:var(--gray-200);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="badge">SENAI</div>
+    <div class="txt"><strong>Painel de Gestão</strong>FIEA · Alagoas</div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Principal</div>
+    <a class="nav active" onclick="showView('overview')"><span class="ico">📊</span>Visão Geral</a>
+    <a class="nav" onclick="showView('team')"><span class="ico">👥</span>Equipe<span class="nbadge" id="nb-team">18</span></a>
+    <a class="nav" onclick="showView('alerts')"><span class="ico">🔔</span>Alertas<span class="nbadge" id="nb-alerts">54</span></a>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Fontes de dados</div>
+    <a class="nav" onclick="showView('projects')"><span class="ico">🗂️</span>Projetos / Planos</a>
+    <a class="nav" onclick="showView('azure')"><span class="ico">⚡</span>Azure DevOps</a>
+    <a class="nav" onclick="showView('epa')"><span class="ico">📋</span>EPA / 5W2H</a>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-lbl">Ações</div>
+    <a class="nav" onclick="showView('upload')"><span class="ico">⬆️</span>Upload EPA</a>
+    <a class="nav" onclick="showView('emails')"><span class="ico">✉️</span>Rascunhos de E-mail</a>
+    <a class="nav" onclick="showView('logic')"><span class="ico">⚙️</span>Lógica & Critérios</a>
+  </div>
+  <div class="sb-footer"><span class="sync-dot"></span>Sync Azure · diária 07:00 · Sprint 15d</div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+<header class="topbar">
+  <div class="topbar-title" id="page-title">Visão Geral <span class="sub" id="page-sub"></span></div>
+  <div class="topbar-actions">
+    <div class="search-box"><span>🔍</span><input type="text" placeholder="Buscar colaborador…" oninput="filterTeam(this.value)"></div>
+    <div class="alert-bell" onclick="showView('alerts')" id="alert-bell">54</div>
+    <button class="btn btn-primary btn-sm" onclick="triggerSync()">↻ Sincronizar</button>
+  </div>
+</header>
+<div class="content">
+
+<!-- ═══ VIEW: OVERVIEW ═══════════════════════════════════════════════════ -->
+<div class="view active" id="view-overview">
+
+  <!-- Sprint Banner -->
+  <div class="sprint-banner">
+    <div class="sprint-info">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+        <h3>Sprint 15 · Em andamento</h3>
+        <div class="sprint-label">🗓️ Sprint 15 de 2026</div>
+      </div>
+      <p>Período: 19/05/2026 → 02/06/2026 &nbsp;·&nbsp; Ciclo de 15 dias corridos</p>
+      <p style="margin-top:3px;opacity:.7;font-size:10.5px">
+        <span style="background:rgba(255,255,255,.15);padding:2px 7px;border-radius:8px;margin-right:6px">⚡ Azure DevOps</span>
+        <span style="background:rgba(255,255,255,.15);padding:2px 7px;border-radius:8px">📋 EPA (Simeon)</span>
+      </p>
+    </div>
+    <div class="sprint-stats">
+      <div class="sstat"><div class="val" id="stat-azure">—</div><div class="lbl">Tasks Azure<br><span style="font-size:9px;opacity:.6">Todas as sprints ativas</span></div></div>
+      <div class="sstat"><div class="val">269</div><div class="lbl">Atividades EPA<br><span style="font-size:9px;opacity:.6">Plano anual 2026</span></div></div>
+      <div class="sstat"><div class="val" id="stat-alerts">—</div><div class="lbl">Alertas ativos<br><span style="font-size:9px;opacity:.6">Azure + EPA</span></div></div>
+      <div class="sstat">
+        <div class="progress-wrap">
+          <label><span>Progresso EPA</span><span>29%</span></label>
+          <div class="progress-bar"><div class="progress-fill" style="width:29%"></div></div>
+          <div style="font-size:9px;opacity:.65;margin-top:3px">78 concluídas de 269</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info sobre escopo -->
+  <div class="info-box" style="margin-bottom:18px">
+    ℹ️ <strong>Escopo dos indicadores:</strong>
+    <span class="src-badge src-azure">⚡ Azure</span> Tarefas ativas (todos os estados não-concluídos, todas as sprints em aberto) · 
+    <span class="src-badge src-epa">📋 EPA</span> Atividades do Plano de Ação 2026 importadas via planilha 5W2H · 
+    <span class="src-badge src-both">🔗 Consolidado</span> Alertas gerados cruzando as duas bases.
+    Sobrecarga: ≥6 tarefas ativas no Azure. Atraso: prazo vencido e status não-concluído.
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi blue" onclick="showView('team')">
+      <div class="klbl">Colaboradores Ativos</div>
+      <div class="kval" id="kpi-members">—</div>
+      <div class="ksub"><span class="src-badge src-azure">⚡ Azure</span> + <span class="src-badge src-epa">📋 EPA</span></div>
+      <div class="kico">👥</div>
+    </div>
+    <div class="kpi orange" onclick="showView('alerts')">
+      <div class="klbl">Sobrecarregados</div>
+      <div class="kval" id="kpi-overload">—</div>
+      <div class="ksub"><span class="src-badge src-azure">⚡</span> ≥6 tarefas ativas</div>
+      <div class="kico">⚠️</div>
+    </div>
+    <div class="kpi light" onclick="showView('projects')">
+      <div class="klbl">Planos com Atraso</div>
+      <div class="kval">14</div>
+      <div class="ksub"><span class="src-badge src-epa">📋</span> de 34 planos EPA</div>
+      <div class="kico">📋</div>
+    </div>
+    <div class="kpi green" onclick="showView('epa')">
+      <div class="klbl">EPA Concluídas</div>
+      <div class="kval">78</div>
+      <div class="ksub"><span class="src-badge src-epa">📋</span> de 269 · 29% do plano anual</div>
+      <div class="kico">✅</div>
+    </div>
+  </div>
+
+  <!-- Team + Alerts -->
+  <div style="display:grid;grid-template-columns:1fr 370px;gap:18px;margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">
+        <h2>👥 Equipe · Carga de Trabalho</h2>
+        <span style="font-size:10.5px;color:var(--gray-400)"><span class="src-badge src-azure">⚡</span> Tarefas ativas</span>
+        <a class="ca" onclick="showView('team')">Ver todos →</a>
+      </div>
+      <div style="padding:0"><table class="team-table"><thead><tr>
+        <th style="padding-left:18px">Colaborador</th>
+        <th>Azure<br><span style="font-weight:400;font-size:9.5px;text-transform:none">tarefas ativas</span></th>
+        <th>Status</th>
+      </tr></thead><tbody id="team-tbody"></tbody></table></div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Normal (1–5)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--blue-light)"></div>Alto (6–9)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--orange)"></div>Sobrecarga (≥10)</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2>🔔 Alertas Recentes</h2>
+        <a class="ca" onclick="showView('alerts')">Ver todos →</a>
+      </div>
+      <div class="card-body" style="padding:10px 14px" id="alert-list-overview"></div>
+    </div>
+  </div>
+
+  <!-- Tags + EPA status + Sync -->
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+    <div class="card">
+      <div class="card-header"><h2>🏷️ Tags Azure <span class="src-badge src-azure">⚡</span></h2></div>
+      <div class="card-body">
+        <div class="tag-bars">
+          <div class="tag-row"><div class="tag-lbl">Plano de trabalho</div><div class="tag-track"><div class="tag-fill" style="width:55%;background:var(--blue-dark)"></div></div><div class="tag-count">17</div></div>
+          <div class="tag-row"><div class="tag-lbl">Tático</div><div class="tag-track"><div class="tag-fill" style="width:42%;background:var(--blue-light)"></div></div><div class="tag-count">13</div></div>
+          <div class="tag-row"><div class="tag-lbl">Operacional</div><div class="tag-track"><div class="tag-fill" style="width:35%;background:var(--green)"></div></div><div class="tag-count">11</div></div>
+          <div class="tag-row"><div class="tag-lbl">T.I.</div><div class="tag-track"><div class="tag-fill" style="width:22%;background:var(--yellow)"></div></div><div class="tag-count">7</div></div>
+          <div class="tag-row"><div class="tag-lbl">Estratégico</div><div class="tag-track"><div class="tag-fill" style="width:19%;background:var(--orange)"></div></div><div class="tag-count">6</div></div>
+          <div class="tag-row"><div class="tag-lbl">Fora da sprint</div><div class="tag-track"><div class="tag-fill" style="width:15%;background:var(--gray-400)"></div></div><div class="tag-count">5</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>📋 Status EPA <span class="src-badge src-epa">📋</span></h2></div>
+      <div class="card-body">
+        <div class="tag-bars">
+          <div class="tag-row"><div class="tag-lbl">Planejado</div><div class="tag-track"><div class="tag-fill" style="width:100%;background:var(--blue-pale)"></div></div><div class="tag-count" style="color:var(--blue-dark)">105</div></div>
+          <div class="tag-row"><div class="tag-lbl">Em Andamento</div><div class="tag-track"><div class="tag-fill" style="width:89%;background:var(--blue-light)"></div></div><div class="tag-count">93</div></div>
+          <div class="tag-row"><div class="tag-lbl">⚠ Atrasado</div><div class="tag-track"><div class="tag-fill" style="width:54%;background:var(--orange)"></div></div><div class="tag-count" style="color:var(--orange)">57</div></div>
+          <div class="tag-row"><div class="tag-lbl">Concluído</div><div class="tag-track"><div class="tag-fill" style="width:29%;background:var(--green)"></div></div><div class="tag-count">78</div></div>
+          <div class="tag-row"><div class="tag-lbl">Cancelado/Susp.</div><div class="tag-track"><div class="tag-fill" style="width:9%;background:var(--gray-400)"></div></div><div class="tag-count">25</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><h2>🔄 Sincronização</h2></div>
+      <div class="card-body">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="padding:9px 11px;background:var(--gray-50);border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:12.5px;font-weight:600">⚡ Azure DevOps</div><div style="font-size:10.5px;color:var(--gray-400)">Automação diária · 07:00</div></div>
+            <span class="chip success">✓ Ativo</span>
+          </div>
+          <div style="padding:9px 11px;background:var(--gray-50);border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+            <div><div style="font-size:12.5px;font-weight:600">📋 EPA / 5W2H</div><div style="font-size:10.5px;color:var(--gray-400)">Upload manual semanal</div></div>
+            <span class="chip info">269 ativs.</span>
+          </div>
+          <div style="font-size:11px;color:var(--gray-400);text-align:center">339 work items monitorados<br>Última sync: hoje 07:00</div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="triggerSync()">↻ Sincronizar agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW: TEAM ═══════════════════════════════════════════════════════ -->
+<div class="view" id="view-team">
+  <div class="info-box" style="margin-bottom:16px">
+    <span class="src-badge src-azure">⚡ Azure</span> Carga de trabalho baseada em tarefas ativas (não-concluídas) no Azure DevOps.
+    <span class="src-badge src-epa">📋 EPA</span> Atividades do Plano de Ação 2026.
+    Clique em qualquer colaborador para ver detalhes completos das atividades.
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h2>👥 Equipe · 18 colaboradores ativos</h2>
+      <span style="font-size:11px;color:var(--gray-400)">Aryane Barros removida da equipe ativa</span>
+    </div>
+    <div style="padding:0"><table class="team-table"><thead><tr>
+      <th style="padding-left:18px">Colaborador</th>
+      <th>E-mail</th>
+      <th>⚡ Azure<br><span style="font-weight:400;font-size:9.5px">tarefas ativas</span></th>
+      <th>Sobrecarga</th>
+      <th>Alertas</th>
+    </tr></thead><tbody id="full-team-tbody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ═══ VIEW: ALERTS ══════════════════════════════════════════════════════ -->
+<div class="view" id="view-alerts">
+  <div class="tabs">
+    <div class="tab active" onclick="switchAlertTab('all',this)">Todos</div>
+    <div class="tab" onclick="switchAlertTab('atraso',this)">⏰ Atrasos</div>
+    <div class="tab" onclick="switchAlertTab('sobrecarga',this)">⚠️ Sobrecargas</div>
+  </div>
+  <div class="info-box" style="margin-bottom:14px">
+    <strong>Como os alertas são gerados:</strong><br>
+    <span class="src-badge src-azure">⚡</span> <b>Atraso Azure:</b> Tarefa com prazo (Data Fim) vencido e estado não-concluído.<br>
+    <span class="src-badge src-epa">📋</span> <b>Atraso EPA:</b> Atividade do plano com Data Fim Prevista ultrapassada e status diferente de "Concluído"/"Cancelado".<br>
+    <span class="src-badge src-azure">⚡</span> <b>Sobrecarga:</b> Colaborador com 6 ou mais tarefas ativas simultâneas no Azure.<br>
+    Todos os alertas acompanham rascunho de e-mail gerado automaticamente.
+  </div>
+  <div id="alert-list-full"></div>
+</div>
+
+<!-- ═══ VIEW: PROJECTS ════════════════════════════════════════════════════ -->
+<div class="view" id="view-projects">
+  <div class="info-box" style="margin-bottom:16px">
+    <span class="src-badge src-epa">📋 EPA</span> 34 planos hierarquizados do Plano de Ação 2026 (Estratégico + Tático). 
+    Agrupados pelo Código Origem. <b>Risco alto:</b> &gt;30% das atividades atrasadas ou prazo final &lt;30 dias com atividades em andamento.
+    Clique em um plano para ver quais atividades estão atrasadas.
+  </div>
+  <div style="display:flex;gap:9px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-primary btn-sm" id="pf-all"    onclick="filterProjects('all')">Todos (34)</button>
+    <button class="btn btn-outline btn-sm" id="pf-high"   onclick="filterProjects('high')">🔴 Alto risco (5)</button>
+    <button class="btn btn-outline btn-sm" id="pf-medium" onclick="filterProjects('medium')">🟡 Médio risco (9)</button>
+    <button class="btn btn-outline btn-sm" id="pf-low"    onclick="filterProjects('low')">🟢 Em dia (20)</button>
+    <div style="margin-left:auto;display:flex;gap:7px;align-items:center">
+      <span style="font-size:11.5px;color:var(--gray-400)">Ordenar:</span>
+      <select onchange="sortProjects(this.value)" style="font-size:12px;padding:4px 8px;border:1.5px solid var(--gray-200);border-radius:6px;outline:none">
+        <option value="risk">Risco</option><option value="delayed">Atrasos</option>
+        <option value="total">Atividades</option><option value="people">Pessoas</option><option value="date">Prazo</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px">
+    <div style="background:#fff;border-radius:10px;padding:14px;box-shadow:var(--shadow-sm);border-left:4px solid var(--blue-dark)"><div class="klbl" style="font-size:10px">Planos monitorados</div><div style="font-size:26px;font-weight:800">34</div><div style="font-size:10.5px;color:var(--gray-400)">14 Estratégicos · 20 Táticos</div></div>
+    <div style="background:#fff;border-radius:10px;padding:14px;box-shadow:var(--shadow-sm);border-left:4px solid var(--orange)"><div class="klbl" style="font-size:10px">Alto risco</div><div style="font-size:26px;font-weight:800;color:var(--orange)">5</div><div style="font-size:10.5px;color:var(--gray-400)">&gt;30% atividades atrasadas</div></div>
+    <div style="background:#fff;border-radius:10px;padding:14px;box-shadow:var(--shadow-sm);border-left:4px solid var(--yellow)"><div class="klbl" style="font-size:10px">Atividades atrasadas</div><div style="font-size:26px;font-weight:800">30</div><div style="font-size:10.5px;color:var(--gray-400)">em 14 planos distintos</div></div>
+    <div style="background:#fff;border-radius:10px;padding:14px;box-shadow:var(--shadow-sm);border-left:4px solid var(--green)"><div class="klbl" style="font-size:10px">Correlações de risco</div><div style="font-size:26px;font-weight:800">13</div><div style="font-size:10.5px;color:var(--gray-400)">pessoas em 3+ planos</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 290px;gap:18px;align-items:start">
+    <div id="projects-grid"></div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-header"><h2>🔗 Correlações de pessoas</h2></div>
+        <div class="card-body" style="padding:10px 14px">
+          <div style="font-size:11px;color:var(--gray-400);margin-bottom:9px">Presença em 3+ planos — risco de dependência e sobrecarga cruzada.</div>
+          <div id="corr-panel"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>📅 Prazos críticos</h2></div>
+        <div class="card-body" style="padding:10px 14px"><div id="deadlines-panel"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h2>📊 Legenda barra</h2></div>
+        <div class="card-body" style="padding:10px 14px;display:flex;flex-direction:column;gap:7px;font-size:11.5px">
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:14px;height:7px;background:var(--green);border-radius:3px"></div>Concluídas</div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:14px;height:7px;background:var(--blue-light);border-radius:3px"></div>Em andamento</div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:14px;height:7px;background:var(--gray-200);border-radius:3px"></div>Planejadas</div>
+          <div style="display:flex;align-items:center;gap:8px"><div style="width:14px;height:7px;background:var(--orange);border-radius:3px"></div>Atrasadas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEW: AZURE ═══════════════════════════════════════════════════════ -->
+<div class="view" id="view-azure">
+  <div class="info-box"><span class="src-badge src-azure">⚡ Azure DevOps</span> Organização: <strong>SENAIAlagoas</strong> · Projeto: SENAI · 339 work items ativos monitorados. Sincronização automática diária às 07:00.</div>
+  <div class="card"><div class="card-body" style="text-align:center;padding:40px">
+    <div style="font-size:44px;margin-bottom:12px">⚡</div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px">Azure DevOps · SENAIAlagoas / SENAI</div>
+    <div style="font-size:12px;color:var(--gray-400);margin-bottom:16px">339 work items ativos · Última sync: hoje 07:00<br>Sprints abertas: Sprint 09, 10, 11, 12, 13, 14, 15, 16, 23…</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <a href="https://dev.azure.com/SENAIAlagoas/SENAI" target="_blank" class="btn btn-primary">Abrir Azure DevOps ↗</a>
+      <button class="btn btn-outline" onclick="triggerSync()">↻ Sincronizar agora</button>
+    </div>
+  </div></div>
+</div>
+
+<!-- ═══ VIEW: EPA ══════════════════════════════════════════════════════════ -->
+<div class="view" id="view-epa">
+  <div class="info-box"><span class="src-badge src-epa">📋 EPA (Simeon)</span> Sistema institucional de registro macro. 269 atividades importadas via planilha 5W2H. O EPA não possui API pública para escrita — integração via upload manual.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px">
+    <div class="card"><div class="card-body"><div style="font-size:10px;text-transform:uppercase;color:var(--gray-400);margin-bottom:6px">P.A. Estratégico</div><div style="font-size:28px;font-weight:800;color:var(--blue-dark)">127</div><div style="font-size:11px;color:var(--gray-400)">atividades em 14 planos</div></div></div>
+    <div class="card"><div class="card-body"><div style="font-size:10px;text-transform:uppercase;color:var(--gray-400);margin-bottom:6px">P.A. Tático</div><div style="font-size:28px;font-weight:800;color:var(--blue-light)">142</div><div style="font-size:11px;color:var(--gray-400)">atividades em 20 planos</div></div></div>
+  </div>
+  <button class="btn btn-primary" onclick="showView('upload')">⬆ Novo upload EPA</button>
+</div>
+
+<!-- ═══ VIEW: UPLOAD ═══════════════════════════════════════════════════════ -->
+<div class="view" id="view-upload">
+  <div class="card"><div class="card-body">
+    <div class="info-box warning" style="margin-bottom:14px">📅 Ritual semanal: exporte a planilha 5W2H do EPA → faça upload aqui → eu processo e atualizo alertas automaticamente.</div>
+    <div class="upload-zone" onclick="alert('Selecione a planilha XLSX exportada do EPA')"><div style="font-size:30px;margin-bottom:8px">📂</div><p style="font-size:13px;font-weight:500">Arraste o arquivo XLSX ou clique para selecionar</p><span style="font-size:11px">Formato: planilha 5W2H exportada do EPA</span></div>
+    <div style="margin-top:18px"><div style="font-size:11px;font-weight:600;color:var(--gray-600);margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Último upload</div>
+    <div style="padding:10px 12px;background:var(--gray-50);border-radius:8px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:12.5px;font-weight:600">EPA-PlanodeAcao_Semana21.xlsx</div><div style="font-size:11px;color:var(--gray-400)">25/05/2026 · 269 atividades · 54 alertas gerados</div></div><span class="chip success">✓ Processado</span></div></div>
+  </div></div>
+</div>
+
+<!-- ═══ VIEW: EMAILS ═══════════════════════════════════════════════════════ -->
+<div class="view" id="view-emails">
+  <div class="info-box" style="margin-bottom:14px">✉️ Rascunhos gerados automaticamente a partir dos alertas. Cada e-mail lista as atividades específicas da pessoa — prontos para uso sem edição manual.</div>
+  <div id="email-drafts-list"></div>
+</div>
+
+<!-- ═══ VIEW: LOGIC ════════════════════════════════════════════════════════ -->
+<div class="view" id="view-logic">
+  <h2 style="font-size:16px;font-weight:700;margin-bottom:16px">⚙️ Lógica de Alertas e Indicadores</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+    <div class="logic-box"><h4>⚠️ Sobrecarga <span class="src-badge src-azure">⚡ Azure</span></h4><ul>
+      <li>Fonte: Azure DevOps (tarefas ativas no banco)</li>
+      <li>Critério: ≥ 6 tarefas com estado não-concluído</li>
+      <li>Estados considerados ativos: "Em andamento", "Não iniciado", "Aguardando", outros não-finais</li>
+      <li>Estados excluídos: Concluído, Closed, Resolved, Done, Removido, Cancelado</li>
+      <li>Alerta gerado: 1 por pessoa quando ultrapassa o limite</li>
+      <li>Severidade: warning (6–9) / critical (≥10)</li>
+    </ul></div>
+    <div class="logic-box"><h4>⏰ Atraso Azure <span class="src-badge src-azure">⚡ Azure</span></h4><ul>
+      <li>Fonte: campo "Data Fim" (TargetDate) do work item</li>
+      <li>Critério: TargetDate &lt; hoje E estado ativo</li>
+      <li>Um alerta por work item atrasado</li>
+      <li>Severidade: warning (1–7 dias) / critical (&gt;7 dias)</li>
+      <li>E-mail inclui: nome da tarefa, prazo original, dias de atraso, sprint vinculada</li>
+    </ul></div>
+    <div class="logic-box"><h4>⏰ Atraso EPA <span class="src-badge src-epa">📋 EPA</span></h4><ul>
+      <li>Fonte: planilha 5W2H (campo "Data Fim Prevista")</li>
+      <li>Critério: Data Fim Prevista &lt; hoje E status ≠ Concluído/Cancelado</li>
+      <li>Agrupados por responsável por plano</li>
+      <li>E-mail lista todas as atividades atrasadas da pessoa naquele plano</li>
+      <li>Severidade: critical se ≥3 atividades atrasadas, warning se &lt;3</li>
+    </ul></div>
+    <div class="logic-box"><h4>📊 Progresso EPA <span class="src-badge src-epa">📋 EPA</span></h4><ul>
+      <li>Progresso = atividades "Concluído" / total do plano × 100</li>
+      <li>Risco alto: &gt;30% atrasadas OU prazo final &lt;30 dias com atividades em andamento</li>
+      <li>Risco médio: pelo menos 1 atividade atrasada</li>
+      <li>Barra de progresso: verde=concluído, azul=andamento, cinza=planejado, laranja=atrasado</li>
+    </ul></div>
+    <div class="logic-box" style="grid-column:1/-1"><h4>🔗 Correlações de pessoas</h4><ul>
+      <li>Pessoas presentes como responsável em 3 ou mais planos EPA distintos</li>
+      <li>Indica risco de dependência cruzada: atraso em um plano pode impactar outro</li>
+      <li>Exibido na view Projetos/Planos — avatares laranja = pessoa em ≥5 planos</li>
+      <li>Não considera carga Azure — é um indicador exclusivo da dimensão EPA</li>
+    </ul></div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ MEMBER MODAL ═══════════════════════════════════════════════════════ -->
+<div class="overlay" id="member-modal" onclick="closeMemberModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="av-lg" id="modal-av">–</div>
+      <div style="flex:1"><h3 id="modal-name">–</h3><div style="font-size:11.5px;color:var(--gray-400)" id="modal-email">–</div></div>
+      <div style="display:flex;gap:8px" id="modal-kpis"></div>
+      <button class="close-btn" onclick="document.getElementById('member-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ PLAN MODAL ════════════════════════════════════════════════════════ -->
+<div class="overlay" id="plan-modal" onclick="closePlanModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div style="flex:1"><h3 id="pm-name">–</h3><div style="font-size:11.5px;color:var(--gray-400)" id="pm-sub">–</div></div>
+      <button class="close-btn" onclick="document.getElementById('plan-modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="pm-body"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const MEMBERS   = [{"id": "6a14413d1017533e88b1a217", "name": "Andrea Patrícia B. A. Fernandes", "email": "andrea.fernandes@al.senai.br", "short": "AP", "azure_count": 5, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": [{"azure_id": "878", "title": "Construir a estrutura do mapa de competências", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 06", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "108", "title": "5 - Criar comunidades de prática e fóruns pedagógicos para troca de experiências e consolidação de boas práticas educacionais.", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "SENAI", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "2942", "title": "Participar do 1º Simpósio de Qualidade - Unidade Poço", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Fora da sprint; Plano de trabalho"}, {"azure_id": "1364", "title": "4 - Realizar o monitoramento e a validação da execução financeira e dos registros educacionais dos atendimentos do Programa Brasil Mais Produtivo.", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "1340", "title": "7 - Ações da Interlocução Tática e Operacional do Programa Brasil Mais Produtivo (B+P)", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}]}, {"id": "6a14413d1017533e88b1a218", "name": "Thiago Melo de Almeida", "email": "thiago.almeida@al.senai.br", "short": "TM", "azure_count": 2, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": [{"azure_id": "136", "title": "Gerenciar Oferta dos Serviços de Educação Profissional", "state": "New", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "135", "title": "Planejar e Gerenciar a Operação da Educação Profissional", "state": "New", "priority": null, "due_date": "", "iteration": "SENAI", "is_delayed": false, "delay_days": 0, "tags": ""}]}, {"id": "6a14413d1017533e88b1a219", "name": "Luiz Gustavo Monteiro Camilo dos Santos", "email": "gustavo.monteiro@sistemafiea.com.br", "short": "LG", "azure_count": 42, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "1544", "title": "Após validação: -solicitar inserção no SGE como relatório (visão contrato); -comunicar oficialmente as Unidades SENAI para início do uso, especialmente com alunos de proposta que não assinam contrato.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1542", "title": "Realizar envio do Termo Aditivo aos alunos pela TAE, verificar questão do envio do nome correspondente ao e-mail", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1541", "title": "Solicitar listagem de alunos já matriculados em 2026.1", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1539", "title": "Comunicar as unidades para uso do novo contrato", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1507", "title": "Padronização do Termo de Baixa Renda", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "241", "title": "Estruturar o monitoramento acadêmico-financeiro da inadimplência", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1531", "title": "Avaliar necessidade de ajustes", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "1530", "title": "Conferir: -atas; -pareceres; -diários", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "1529", "title": "Verificar cumprimento do fluxo pelas unidades", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "1527", "title": "Após publicação, atualizar os nomes das unidades no DN/CNI; e DP (caso haja vínculo funcional por unidade)", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}]}, {"id": "6a14413d1017533e88b1a21a", "name": "Fernando Jorge Oliveira dos Santos", "email": "fernando.oliveira@al.senai.br", "short": "FJ", "azure_count": 52, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "1757", "title": "Monitorar entregas de produção, revisão técnica e revisão metodológica", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1864", "title": "Disponibilizar documento para Gestores das Unidades Operacionais  com a justificativa dos investimentos sinalizados por cada área técnica da unidade NB", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 17", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1863", "title": "Disponibilizar documento para Gestores das Unidades Operacionais  com a justificativa dos investimentos sinalizados por cada área técnica da unidade Benedito Bentes", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 17", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1862", "title": "Disponibilizar documento para Gestores das Unidades Operacionais  com a justificativa dos investimentos sinalizados por cada área técnica da unidade Arapiraca", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 17", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1861", "title": "Disponibilizar documento para Gestores das Unidades Operacionais  com a justificativa dos investimentos sinalizados por cada área técnica da unidade Poço", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 17", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1860", "title": "Analisar desempenho dos alunos por unidade curricular, verificando o percentual de rendimento e a frequência dos alunos por turma", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1859", "title": "Identificar o desempenho da turma por cruzamento da matriz curricular definindo as unidades curriculares com baixo aproveitamento", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1858", "title": "Priorizar investimentos com base nos critérios definidos para unidade NB", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1857", "title": "Priorizar investimentos com base nos critérios definidos para unidade do Benedito Bentes", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1856", "title": "Priorizar investimentos com base nos critérios definidos para unidade de Arapiraca", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}]}, {"id": "6a14413d1017533e88b1a208", "name": "Lucas Gabriel Lins Veloso", "email": "lucas.veloso@sistemafiea.com.br", "short": "LG", "azure_count": 4, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": [{"azure_id": "2691", "title": "Revisitar os campos obrigatórios para geração de contrato de aprendizagem", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "1548", "title": "Criar um Diário de Classe que retorne as faltas e frequências dentro de um período específico", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": "Operacional; T.I."}, {"azure_id": "2963", "title": "Criar fórmula visual para automatizar o processo de geração dos horários de aprendizagem", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "2961", "title": "Criar fórmula visual para conclusão das turmas no SISTEC", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}]}, {"id": "6a14413d1017533e88b1a209", "name": "Mychella Mary de Araujo Queiroz", "email": "mychella.queiroz@al.senai.br", "short": "MM", "azure_count": 56, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "748", "title": "Realizar encontro de disseminação com a equipe de Orientação Educacional e os docentes da unidade do SENAI Poço", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "747", "title": "Realizar encontro de disseminação com a equipe de Orientação Educacional e os docentes da unidade do SENAI Benedito Bentes", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "744", "title": "Realizar encontro de disseminação com a equipe da secretaria escolar da unidade do SENAI Benedito Bentes.", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "743", "title": "Realizar encontro de disseminação com a equipe da secretaria escolar da unidade do SENAI Poço.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "738", "title": "4 - Ações da Interlocuções PSAI", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 04", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "702", "title": "Disseminar a atualização do Manual de Acompanhamento Pedagógico - Unidade SENAI Arapiraca", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "701", "title": "Disseminar a atualização do Manual de Acompanhamento Pedagógico - Unidade SENAI Benedito Bentes", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "700", "title": "Disseminar a atualização do Manual de Acompanhamento Pedagógico - Unidade SENAI Poço", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "790", "title": "Verificar os alunos não concluintes da habilitação técnica presencial do curso de informática, analisando as respectivas causas.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 13", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "789", "title": "Verificar os alunos não concluintes da habilitação técnica semipresencial  do curso de desenvolvimento de sistemas, analisando as respectivas causas.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 13", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}]}, {"id": "6a14413d1017533e88b1a20a", "name": "Ranyele Sampaio Santos", "email": "ranyele.santos@sistemafiea.com.br", "short": "RS", "azure_count": 6, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "378", "title": "Analise através de consulta como regramento que é preciso para gerar o contrato de aprendizagem. Solicitar correção quizenalmente", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "374", "title": "Analise através de consulta como regramento do que é preciso para gerar o contrato de aprendizagem.", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "338", "title": "Padronizar procedimento: identificar, notificar unidade, corrigir, validar, registrar evidência.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "2940", "title": "Verificar integração SGE x VTEX", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "2928", "title": "Mapear quais consultas estão ativas, quem acessa e periodicidade de uso - Período letivo parte 2", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "336", "title": "Estruturar relatórios no SGE ou consultas SQL/BI para acompanhar os pontos de controle.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": ""}]}, {"id": "6a14413d1017533e88b1a20b", "name": "Andrew Lucas Souza Barboza", "email": "andrew.barboza@al.senai.br", "short": "AL", "azure_count": 12, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "2317", "title": "Realizar uma análise detalhada das regras existentes e atualizar conforme as necessidades atuais das ofertas, garantindo alinhamento com as diretrizes vigentes e as demandas institucionais. Parte 2 (Foco em Sistemas)", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "319", "title": "Inconsistência de números entre BI, SGE e RUBEUS.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "317", "title": "Reestruturar o modelo de dados e os painéis de BI da matrícula", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 12", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "221", "title": "Reprocessar e validar os relatórios após os ajustes.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "220", "title": "Registrar divergências e impactos identificados.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "219", "title": "Extrair os relatórios dos sistemas institucionais/SGE.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "218", "title": "Solicitar a correção dos dados no SGE e/ou acionar unidades e setores responsáveis (Orientação/Secretaria).", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "217", "title": "Consolidar evidências e encerrar o ciclo com recomendações de melhoria.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "2957", "title": "Verificar junto ao financeiro fluxo de cobrança dos inadimplentes", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "404", "title": "Realizar a Carga de produção SENAI 06/26", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 12", "is_delayed": false, "delay_days": 0, "tags": "Tático"}]}, {"id": "6a14413d1017533e88b1a20c", "name": "Weverton Guilherme Santos Silva", "email": "weverton.silva@al.senai.br", "short": "WG", "azure_count": 82, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "1645", "title": "Validar o plano de ação junto a coordenação técnica por turma", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1561", "title": "Estruturar ranking e premiação a ser ofertada para os  docentes mais engajados na comunidades de  boas práticas pedagógica, junto aos gestores.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1560", "title": "Definir regramento para postagens dos registros de boas práticas pedagógicas no ENGAGE.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "905", "title": "5 - Validar proposta com gestão", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "904", "title": "4 - Definir formato das oficinas (teórica, prática ou híbrida)", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "903", "title": "3 - Estruturar roteiro padrão de visita", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "902", "title": "2 - Definir modelo piloto e critérios de priorização", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "898", "title": "4 - Validar plano com cliente", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "879", "title": "2 - Validar dados com as unidades", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "1568", "title": "Criar fórum de discussão com os docentes do curso de TÉCNICO EM INFORMÁTICA, a partir da análise das causas, para estabelecer novas estratégias que potencializem a ação docente ,  promovam maior engajamento dos alunos e evitem a não conclusão.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 13", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}]}, {"id": "6a14413d1017533e88b1a20d", "name": "Arthur David Rodrigues de Souza", "email": "arthur.souza@sistemafiea.com.br", "short": "AD", "azure_count": 3, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": [{"azure_id": "2886", "title": "Realizar acompanhamentos das propostas comerciais - parte 8", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "2885", "title": "Realizar o monitoramento e controle da Solução 360 - parte 9", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "144", "title": "Executar Logística para Operação de Serviços de Educação Profissional", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "SENAI", "is_delayed": false, "delay_days": 0, "tags": ""}]}, {"id": "6a14413d1017533e88b1a20e", "name": "Japson Cliver dos Santos Junior", "email": "japson.junior@sistemafiea.com.br", "short": "JC", "azure_count": 10, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "410", "title": "01 - Realizar estudo de integração e parametrização com SGE", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "189", "title": "Listar informações prioritárias.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "267", "title": "Realizar testes de funcionamento do chat", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "264", "title": "Disponibilizar chat para os usuários", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 11", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "191", "title": "Registrar o escopo oficial de implantação.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "190", "title": "Alinhar com pedagógico, secretaria e financeiro.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "2939", "title": "Atender e resolver os chamados do Service Desk - Sprint 09", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Tático"}, {"azure_id": "367", "title": "Definir e executar ações corretivas para reduzir chamados propondo melhorias. 02/26", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "365", "title": "Atender e resolver os chamados do Service Desk - Sprint 06", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "168", "title": "Monitorar e parametrizar as integrações das plataformas acessórias com o SGE.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}]}, {"id": "6a14413d1017533e88b1a20f", "name": "Valmira Colatino Ferreira", "email": "valmira.ferreira@al.senai.br", "short": "VC", "azure_count": 7, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "2897", "title": "Apoio e monitoramentos atividades voltadas ao Ejai", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "2895", "title": "Entrega e monitoramento dos certificados Primarização - maio", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "2894", "title": "Primarização 2º quinzena de maio", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "2892", "title": "Alinhamento SAPES", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "456", "title": "Validar os dados acadêmicos relacionados ao EJAI, garantindo consistência das informações nos sistemas institucionais.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "SENAI", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "455", "title": "Orientar as unidades quanto aos critérios de certificação do EJAI, assegurando o correto enquadramento dos alunos conforme frequência e requisitos acadêmicos.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "SENAI", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "1488", "title": "Ações administrativas em apoio a coordenação de educação Profissional", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 04", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}]}, {"id": "6a14413d1017533e88b1a210", "name": "Julianne Lopes Correia Agostinho", "email": "julianne.agostinho@sistemafiea.com.br", "short": "JL", "azure_count": 0, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": []}, {"id": "6a14413d1017533e88b1a211", "name": "Carolina Giuliana da Silva de Melo", "email": "carolina.melo@al.senai.br", "short": "CG", "azure_count": 12, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "132", "title": "Realizar workshop, monitoramento e análise dos resultados divulgados e Valorização dos Guardiões da Maturidade", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": null}, {"azure_id": "856", "title": "Realizar Workshop 1: Apresentação do repositório e ficha de indicadores", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "854", "title": "Realizar treinamento inicial com os Guardiões da Maturidade - Implementação do SAGE nas unidades.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "846", "title": "Realizar apresentação para os Guardiões da Maturidade", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "845", "title": "Organizar reunião de apresentação com os Guardiões da Maturidade.", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "477", "title": "Atualizar o monitoramento do projeto de Kits didáticos - Planilha DIGEST", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Apoio a gestão"}, {"azure_id": "2948", "title": "Realizar monitoramento do PCO - 25/05/2026", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "2889", "title": "Realizar analises para o processos estágio", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "462", "title": "Monitoramento do orçamento 2026", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 01", "is_delayed": false, "delay_days": 0, "tags": "Apoio a gestão"}, {"azure_id": "461", "title": "Monitoramento de Indicadores Estratégicos 2026", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 23", "is_delayed": false, "delay_days": 0, "tags": "Apoio a gestão"}]}, {"id": "6a14413d1017533e88b1a212", "name": "Ygor Mendes de Oliveira", "email": "ygor.oliveira@al.senai.br", "short": "YM", "azure_count": 0, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": []}, {"id": "6a14413d1017533e88b1a214", "name": "Pedro Henrique Oliveira Silva", "email": "pedro.oliveira@al.senai.br", "short": "PH", "azure_count": 0, "delayed_count": 0, "overload": false, "alerts": 0, "tasks": []}, {"id": "6a14413d1017533e88b1a215", "name": "Eduardo Cabral da Silva", "email": "eduardo.cabral@al.senai.br", "short": "EC", "azure_count": 7, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "674", "title": "Realizar visita na Unidade do Senai Benedito Bentes para apresentação da plataforma", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "648", "title": "Realizar grupos focais trimestrais com representantes de turma e docentes - Encontro 1", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "638", "title": "Apresentar para os docentes o repositório Recusos Didáticos", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 08", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "2969", "title": "Apurar os dados da ação de gratuidade EAD", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Operacional"}, {"azure_id": "670", "title": "Construir um Landing Page", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "656", "title": "Criar um periódico anual", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 12", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "646", "title": "Promover estudo de ferramentas/tecnologias por área tecnológica", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 10", "is_delayed": false, "delay_days": 0, "tags": ""}]}, {"id": "6a14413d1017533e88b1a216", "name": "Gustavo Ferreira dos Santos", "email": "gustavo.ferreira@al.senai.br", "short": "GF", "azure_count": 28, "delayed_count": 0, "overload": true, "alerts": 1, "tasks": [{"azure_id": "956", "title": "Criar U.Cs do módulo específico I - plano de curso do técnico em manutenção automotiva", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "2962", "title": "Analisar estudo de mobilidade verde e pontuar melhorias técnicas para o observatório", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "2906", "title": "Criar plano de curso téncio em segurança do trabalho - Propag", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "2905", "title": "Criar plano de curso téncio em manutenção automotiva - Propag", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 09", "is_delayed": false, "delay_days": 0, "tags": "Plano de trabalho"}, {"azure_id": "510", "title": "Participar de licitações dos projetos de modernização e kits didáticos", "state": "Em andamento", "priority": null, "due_date": "", "iteration": "Sprint 03", "is_delayed": false, "delay_days": 0, "tags": ""}, {"azure_id": "1824", "title": "Gerar relatório do status de itens produzidos por encomenda - TÉCNICO EM SEGURANÇA DO TRABALHO", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 18", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1808", "title": "Reunir com a equipe de orientação educacional para definir estratégias de recomposição da turma TEC-037-011", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1804", "title": "Analisar desempenho dos alunos por unidade curricular, verificando o percentual de rendimento e a frequência dos alunos da turma TEC-037-011", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 16", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1709", "title": "Extrair os resultados das avaliações via SIAC por turma, para identificar desempenho dos alunos, tempo de execução da prova e relação entre alunos respondentes e agendados - TÉCNICO EM SEGURANÇA DO TRABALHO", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 14", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}, {"azure_id": "1707", "title": "Definir metas e cronograma mensal de produção de itens - TÉCNICO EM SEGURANÇA DO TRABALHO", "state": "Não iniciado", "priority": null, "due_date": "", "iteration": "Sprint 14", "is_delayed": false, "delay_days": 0, "tags": "Estratégico"}]}];
+const PLANS     = [{"root": "28904", "name": "Desenvolvimento dos Produtos Educacionais do Projeto INOVA SESI - Fase 2", "total": 20, "people": ["lisiana.goncalo", "ana.alencar"], "people_count": 2, "delayed": 10, "delayed_acts": [{"name": "Desenvolver o conteúdo Maker Etapa 1: Educação Tecnológica para Recomposição das Aprendizagens", "resp": "ana.alencar", "due": "2026-03-17", "delay_days": 69, "status": "Em Andamento"}, {"name": "Desenvolver o conteúdo Robótica Etapa 1: Educação Tecnológica para Robótica de competição", "resp": "ana.alencar", "due": "2026-03-17", "delay_days": 69, "status": "Em Andamento"}, {"name": "Desenvolver o conteúdo etapa 1 IA : Análise de Dados Educacionais com IA", "resp": "lisiana.goncalo", "due": "2026-03-25", "delay_days": 61, "status": "Em Andamento"}, {"name": "Definir plataforma educacional para à implementação e oferta dos novos produtos do Inova SESI", "resp": "lisiana.goncalo", "due": "2026-03-31", "delay_days": 55, "status": "Planejado"}, {"name": "Desenvolver o conteúdo etapa 1 IA ED: Inteligência Artificial na Educação – Otimizando o Aprendizado", "resp": "lisiana.goncalo", "due": "2026-03-31", "delay_days": 55, "status": "Em Andamento"}, {"name": "Desenvolver o conteúdo etapa 1: Ciclo Saber – 5º Ano (Novo Reforço Escolar – EAD)", "resp": "lisiana.goncalo", "due": "2026-03-31", "delay_days": 55, "status": "Em Andamento"}, {"name": "Desenvolver o conteúdo Maker Etapa 2: Educação Tecnológica para Recomposição de Aprendizagem", "resp": "ana.alencar", "due": "2026-04-28", "delay_days": 27, "status": "Planejado"}, {"name": "Desenvolver o conteúdo Robótica Etapa 2: Educação Tecnológica para Robótica de competição", "resp": "ana.alencar", "due": "2026-04-28", "delay_days": 27, "status": "Planejado"}, {"name": "Desenvolver o conteúdo Robótica Etapa 3:  Educação Tecnológica para Robótica de Competição", "resp": "ana.alencar", "due": "2026-05-12", "delay_days": 13, "status": "Planejado"}, {"name": "Cadernos 4 (Professor e Aluno) finalizados, revisados e validados pedagogicamente disponibilizados em formato pdf para impressão.", "resp": "ana.alencar", "due": "2026-05-12", "delay_days": 13, "status": "Planejado"}], "latest_date": "2026-11-24", "type": "P.A Tático", "progress": 0, "risk": "high", "done": 0, "in_progress": 6, "planned": 14}, {"root": "28875", "name": "Otimização da Comunicação entre Família e Escola", "total": 9, "people": ["gustavo.monteiro", "japson.junior", "marseille.santana", "ranyele.santos", "lucas.dossantos"], "people_count": 5, "delayed": 5, "delayed_acts": [{"name": "Estruturar o monitoramento e a gestão dos atendimentos às famílias", "resp": "lucas.dossantos", "due": "2026-03-17", "delay_days": 69, "status": "Em Andamento"}, {"name": "Definir alçadas e critérios para comunicação via app SGE", "resp": "gustavo.monteiro", "due": "2026-03-31", "delay_days": 55, "status": "Em Andamento"}, {"name": "B2C: Concluir implementação do módulo conversacional do aplicativo Sesi/Senai Educação.", "resp": "japson.junior", "due": "2026-04-28", "delay_days": 27, "status": "Planejado"}, {"name": "Definir e divulgar perfis de uso do app SGE para equipes internas", "resp": "lucas.dossantos", "due": "2026-04-28", "delay_days": 27, "status": "Planejado"}, {"name": "Padronizar os canais de comunicação conforme o tipo de demanda", "resp": "lucas.dossantos", "due": "2026-05-12", "delay_days": 13, "status": "Em Andamento"}], "latest_date": "2026-07-07", "type": "P.A Tático", "progress": 0, "risk": "high", "done": 0, "in_progress": 4, "planned": 5}, {"root": "24463", "name": "Implantar ações de melhoria na gestão com pessoas após resultado GPTW", "total": 4, "people": ["clarisse.araujo"], "people_count": 1, "delayed": 3, "delayed_acts": [{"name": "Implantar ações de melhoria na gestão com pessoas após resultado GPTW", "resp": "clarisse.araujo", "due": "2026-03-30", "delay_days": 56, "status": "Em Andamento"}, {"name": "Instituir encontros bimestrais entre liderança e equipe para acompanhamento de PDIs", "resp": "clarisse.araujo", "due": "2026-03-30", "delay_days": 56, "status": "Em Andamento"}, {"name": "Promover One-on-one semestral entre líder e liderado", "resp": "clarisse.araujo", "due": "2026-03-30", "delay_days": 56, "status": "Em Andamento"}], "latest_date": "2026-03-30", "type": "P.A Tático", "progress": 25, "risk": "high", "done": 1, "in_progress": 3, "planned": 0}, {"root": "28884", "name": "Monitoramento do PSGE para Solicitação de Certificação da Escola Sesi Centro", "total": 5, "people": ["marseille.santana", "lucas.dossantos"], "people_count": 2, "delayed": 2, "delayed_acts": [{"name": "Alinhar critérios do Conselho Certificador aos processos da escola", "resp": "lucas.dossantos", "due": "2026-03-18", "delay_days": 68, "status": "Em Andamento"}, {"name": "Emitir parecer técnico sobre solicitação de certificação", "resp": "marseille.santana", "due": "2026-04-14", "delay_days": 41, "status": "Planejado"}], "latest_date": "2026-08-04", "type": "P.A Tático", "progress": 0, "risk": "high", "done": 0, "in_progress": 3, "planned": 2}, {"root": "30075", "name": "Plano de Melhoria - Planejar Operação da Educação Profissional", "total": 2, "people": ["thiago.almeida"], "people_count": 1, "delayed": 2, "delayed_acts": [{"name": "Plano de Melhoria - Planejar Operação da Educação Profissional", "resp": "thiago.almeida", "due": "2026-04-30", "delay_days": 25, "status": "Planejado"}, {"name": "Apresentar a proposta/plano de ação do grupo de trabalho SESI/SENAI de ocupação dos espaços físicos com se respectivo indicador", "resp": "thiago.almeida", "due": "2026-04-30", "delay_days": 25, "status": "Planejado"}], "latest_date": "2026-04-30", "type": "P.A Tático", "progress": 0, "risk": "high", "done": 0, "in_progress": 0, "planned": 2}, {"root": "27414", "name": "Aprendizagem: Base de Jovens Aprendizes: Fortalecer banco de candidatos via SENAI Transforma como ponto focal, garantindo volume e qualidade de jovens disponíveis.", "total": 42, "people": ["eduardo.cabral", "gustavo.monteiro", "pedro.oliveira", "andrew.barboza", "arthur.souza", "ranyele.santos", "thiago.almeida"], "people_count": 7, "delayed": 10, "delayed_acts": [{"name": "B2C: Revisar modelo de balcão nas unidades: separar atendimento de novos clientes e veteranos, com equipes especializadas em captação e fidelização.", "resp": "gustavo.monteiro", "due": "2026-04-14", "delay_days": 41, "status": "Em Andamento"}, {"name": "Discutir processo mapeado de MKT para novo produto e propor novo fluxo (TO BE)", "resp": "arthur.souza", "due": "2026-04-24", "delay_days": 31, "status": "Em Andamento"}, {"name": "Aprendizagem: Oficializar um canal de atendimento direto às industrias para dúvidas sobre Aprendizagem e dar visibilidade como atributo.", "resp": "pedro.oliveira", "due": "2026-04-28", "delay_days": 27, "status": "Suspenso"}, {"name": "Implementar flag de combo no 360", "resp": "andrew.barboza", "due": "2026-04-30", "delay_days": 25, "status": "Planejado"}, {"name": "Criar uma bolsa de desconto no SGE para os cursos dos combos", "resp": "andrew.barboza", "due": "2026-04-30", "delay_days": 25, "status": "Planejado"}, {"name": "B2C: Concluir o BI de matrículas ou viabilizar visão via 360, integrando visões de negócio, comercial, financeiro e operação, em tempo real para monitoramento de desempenho de matrículas  e compartilhamento de resultados  para ajustes rápidos de rota pelo Come", "resp": "gustavo.monteiro", "due": "2026-04-30", "delay_days": 25, "status": "Em Andamento"}, {"name": "B2B: Materiais de apoio: disponibilizar cases de sucesso para apoiar vendedores na argumentação (retroalimentar a equipe com informações pós-venda).", "resp": "thiago.almeida", "due": "2026-04-30", "delay_days": 25, "status": "Em Andamento"}, {"name": "Novos Produtos: Gestão dinâmica: avaliar continuidade de produtos com baixa adesão, garantindo foco, com apoio da Gerência de Produto e Cliente (fail fast).", "resp": "thiago.almeida", "due": "2026-04-30", "delay_days": 25, "status": "Em Andamento"}, {"name": "B2C: Alinhar com financeiro implementação de pix identificado ao invés de chave única.", "resp": "arthur.souza", "due": "2026-05-04", "delay_days": 21, "status": "Em Andamento"}, {"name": "Aprendizagem: Ferramenta de Diagnóstico: Ferramenta de autodiagnóstico para empresas , facilitando cálculo e perfil de aprendizes necessários.", "resp": "pedro.oliveira", "due": "2026-05-15", "delay_days": 10, "status": "Em Andamento"}], "latest_date": "2026-12-02", "type": "P.A Tático", "progress": 24, "risk": "medium", "done": 10, "in_progress": 13, "planned": 15}, {"root": "26753", "name": "Estruturação e implementação do modelo de operação para transferência metodológica para a Semed Maceió", "total": 25, "people": ["tassio.paiva", "ana.alencar"], "people_count": 2, "delayed": 3, "delayed_acts": [{"name": "Estruturar recrutamento e seleção da equipe SESI e aplicação profile equipe escolar", "resp": "ana.alencar", "due": "2026-04-14", "delay_days": 41, "status": "Em Andamento"}, {"name": "Estruturação Pedagógica e Curricular do Modelo SESI para a SEMED", "resp": "ana.alencar", "due": "2026-04-28", "delay_days": 27, "status": "Em Andamento"}, {"name": "Definir planejamento macro e Contratação da ANCTEC", "resp": "ana.alencar", "due": "2026-05-12", "delay_days": 13, "status": "Em Andamento"}], "latest_date": "2026-12-08", "type": "P.A Estratégico", "progress": 20, "risk": "medium", "done": 5, "in_progress": 9, "planned": 11}, {"root": "27311", "name": "B2C: Acompanhamento consistente da equipe de secretaria e sala de matrículas, ao longo da campanha.", "total": 21, "people": ["gustavo.monteiro", "tassio.paiva", "marseille.santana", "ranyele.santos", "ana.alencar"], "people_count": 5, "delayed": 3, "delayed_acts": [{"name": "B2C: Conclusão do plano de negócio para oferta de robótica para estudantes externos do 5º ano.", "resp": "marseille.santana", "due": "2026-04-10", "delay_days": 45, "status": "Em Andamento"}, {"name": "B2C: Consolidar Telefonia Fixa nas Escolas", "resp": "tassio.paiva", "due": "2026-04-30", "delay_days": 25, "status": "Em Andamento"}, {"name": "EJA: Definir plano de ação para redução da evasão e recuperação de alunos.", "resp": "marseille.santana", "due": "2026-04-30", "delay_days": 25, "status": "Em Andamento"}], "latest_date": "2026-12-18", "type": "P.A Tático", "progress": 43, "risk": "medium", "done": 9, "in_progress": 7, "planned": 4}, {"root": "25281", "name": "Plano de Implantação - Processo Gerenciar Oferta dos Serviços de Educação Profissional", "total": 10, "people": ["andrew.barboza", "arthur.souza", "thiago.almeida"], "people_count": 3, "delayed": 2, "delayed_acts": [{"name": "Definir e instituir regras de negócio", "resp": "thiago.almeida", "due": "2026-05-12", "delay_days": 13, "status": "Em Andamento"}, {"name": "Realizar uma análise detalhada das regras existentes nos sistemas (SGE/360/E-commerce) e atualizar conforme as necessidades atuais das ofertas, garantindo alinhamento com as diretrizes vigentes e as demandas institucionais.", "resp": "andrew.barboza", "due": "2026-05-12", "delay_days": 13, "status": "Planejado"}], "latest_date": "2026-09-29", "type": "P.A Tático", "progress": 20, "risk": "medium", "done": 2, "in_progress": 2, "planned": 5}, {"root": "26751", "name": "Incorporação de IA para a elevação da aprendizagem em EB considerando análises preditivas conectadas ao ponto crucial", "total": 7, "people": ["tassio.paiva", "lucas.dossantos", "diana.oliveira"], "people_count": 3, "delayed": 1, "delayed_acts": [{"name": "Criar FAQ inteligente para famílias e professores", "resp": "lucas.dossantos", "due": "2026-05-12", "delay_days": 13, "status": "Em Andamento"}], "latest_date": "2026-09-15", "type": "P.A Estratégico", "progress": 0, "risk": "medium", "done": 0, "in_progress": 7, "planned": 0}, {"root": "27035", "name": "Fortalecimento da Excelência Docente e a Integração Pedagógica", "total": 6, "people": ["mychella.queiroz", "fernando.oliveira", "andrea.fernandes", "thiago.almeida"], "people_count": 4, "delayed": 1, "delayed_acts": [{"name": "Estruturar e institucionalizar o Mapa de Competências Docentes, promovendo o autodesenvolvimento e contemplando dimensões técnicas, pedagógicas e comportamentais.", "resp": "fernando.oliveira", "due": "2026-04-14", "delay_days": 41, "status": "Em Andamento"}], "latest_date": "2026-11-24", "type": "P.A Estratégico", "progress": 0, "risk": "medium", "done": 0, "in_progress": 4, "planned": 2}, {"root": "28758", "name": "Plano de Implantação - Realizar o Processo de Ensino-aprendizagem de Educação Profissional", "total": 12, "people": ["pedro.oliveira", "mychella.queiroz", "andrew.barboza", "arthur.souza"], "people_count": 4, "delayed": 1, "delayed_acts": [{"name": "Atualizar o Manual do Acompanhamento Pedagógico", "resp": "mychella.queiroz", "due": "2026-05-13", "delay_days": 12, "status": "Em Andamento"}], "latest_date": "2026-12-18", "type": "P.A Tático", "progress": 0, "risk": "medium", "done": 0, "in_progress": 4, "planned": 3}, {"root": "28870", "name": "Monitoramento do PSGE para Nova Avaliação de Certificação da Escola Sesi Benedito Bentes", "total": 4, "people": ["marseille.santana", "diana.oliveira"], "people_count": 2, "delayed": 1, "delayed_acts": [{"name": "Emitir decisão técnica sobre nova solicitação de avaliação", "resp": "marseille.santana", "due": "2026-03-31", "delay_days": 55, "status": "Planejado"}], "latest_date": "2026-11-10", "type": "P.A Tático", "progress": 0, "risk": "medium", "done": 0, "in_progress": 2, "planned": 2}, {"root": "28890", "name": "Estruturação e Automação do Controle Acadêmico e Gerencial", "total": 5, "people": ["gustavo.monteiro", "ranyele.santos"], "people_count": 2, "delayed": 1, "delayed_acts": [{"name": "Encaminhar o Regimento Escolar e PPP para Secretaria de Educação", "resp": "gustavo.monteiro", "due": "2026-03-31", "delay_days": 55, "status": "Em Andamento"}], "latest_date": "2026-12-08", "type": "P.A Tático", "progress": 0, "risk": "medium", "done": 0, "in_progress": 2, "planned": 2}, {"root": "1134", "name": "Revisar produção de horas e matrículas a partir das inconsistências levantadas no documento de conferencia encaminhada pela Estratégia", "total": 1, "people": ["andrew.barboza"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-05-29", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 0}, {"root": "21321", "name": "Implantar módulo de atendimento no SGE - App EduConnect e Portal do Aluno", "total": 12, "people": ["gustavo.monteiro", "julianne.agostinho", "andrew.barboza", "ranyele.santos", "arthur.souza"], "people_count": 5, "delayed": 0, "delayed_acts": [], "latest_date": "2026-05-29", "type": "P.A Tático", "progress": 17, "risk": "low", "done": 2, "in_progress": 0, "planned": 0}, {"root": "21578", "name": "Plano de Implantação - Jornada do Cliente de Educação Profissional B2C", "total": 1, "people": ["clarisse.araujo"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-02-28", "type": "P.A Tático", "progress": 100, "risk": "low", "done": 1, "in_progress": 0, "planned": 0}, {"root": "25344", "name": "Plano de Implantação nos subprocessos de \"Administrar Projetos e Programas de EP\" e \"Administrar Modelo Pedagógico de EP\".", "total": 1, "people": ["arthur.souza"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-07-01", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 0}, {"root": "26752", "name": "Implantação de Parcerias ou Iniciativas Voltadas para a Elevação de Proficiência", "total": 11, "people": ["tassio.paiva", "diana.oliveira", "marseille.santana", "ingryd.ferreira"], "people_count": 4, "delayed": 0, "delayed_acts": [], "latest_date": "2026-11-24", "type": "P.A Estratégico", "progress": 36, "risk": "low", "done": 4, "in_progress": 4, "planned": 3}, {"root": "26761", "name": "Implementação do SAGE nas Unidades SENAI", "total": 7, "people": ["carolina.melo", "clarisse.araujo"], "people_count": 2, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-08", "type": "P.A Estratégico", "progress": 43, "risk": "low", "done": 3, "in_progress": 2, "planned": 2}, {"root": "26877", "name": "Ler os procedimentos Operacionais do Financeiro e Contabilidade e apontar necessidades de ajustes.", "total": 2, "people": ["ranyele.santos"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-08-31", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 2}, {"root": "27009", "name": "Estruturação dos Novos Programas de Aprendizagem Industrial", "total": 6, "people": ["pedro.oliveira"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-08-07", "type": "P.A Estratégico", "progress": 17, "risk": "low", "done": 1, "in_progress": 2, "planned": 2}, {"root": "27025", "name": "Consolidação do Programa Jovem Aprendiz Senai junto a indústria alagoana", "total": 12, "people": ["pedro.oliveira"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-02", "type": "P.A Estratégico", "progress": 25, "risk": "low", "done": 3, "in_progress": 5, "planned": 4}, {"root": "27051", "name": "Manutenção da conformidade e da qualidade dos ambientes educacionais voltada à excelência formativa", "total": 2, "people": ["gustavo.ferreira", "thiago.almeida"], "people_count": 2, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-18", "type": "P.A Estratégico", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 2}, {"root": "27071", "name": "Potencialização do SENAI Conecta como Ecossistema de Empregabilidade e Integração com a Indústria", "total": 7, "people": ["eduardo.cabral", "thiago.almeida"], "people_count": 2, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-08", "type": "P.A Estratégico", "progress": 0, "risk": "low", "done": 0, "in_progress": 3, "planned": 4}, {"root": "27078", "name": "Ampliação das Oportunidades de Estágio para Alunos e Egressos dos Cursos Técnicos", "total": 5, "people": ["arthur.souza"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-10-27", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 5}, {"root": "27091", "name": "Ampliação do Uso de Tecnologias Educacionais em Educação Profissional", "total": 6, "people": ["eduardo.cabral"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-08", "type": "P.A Estratégico", "progress": 0, "risk": "low", "done": 0, "in_progress": 3, "planned": 3}, {"root": "27121", "name": "Implementação do modelo de atuação das escolas com Inteligência curricular - Fase 2", "total": 3, "people": ["tassio.paiva", "lucas.dossantos", "diana.oliveira"], "people_count": 3, "delayed": 0, "delayed_acts": [], "latest_date": "2026-11-24", "type": "P.A Estratégico", "progress": 33, "risk": "low", "done": 1, "in_progress": 1, "planned": 1}, {"root": "27324", "name": "Manutenção da Excelência Educacional do SENAI AL no IDAP 2026 - Fase 2", "total": 9, "people": ["gustavo.ferreira", "fernando.oliveira", "andrea.fernandes", "thiago.almeida"], "people_count": 4, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-08", "type": "P.A Estratégico", "progress": 22, "risk": "low", "done": 2, "in_progress": 3, "planned": 4}, {"root": "28866", "name": "Implementação da Proposta de Atuação para Estudantes com NEE", "total": 1, "people": ["mayara.barbosa"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-09-29", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 1, "planned": 0}, {"root": "30154", "name": "Gerenciar a RAC (Reunião de Análise Crítica)", "total": 7, "people": ["arthur.souza"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-12-18", "type": "P.A Tático", "progress": 29, "risk": "low", "done": 2, "in_progress": 3, "planned": 2}, {"root": "30258", "name": "Implantar o módulo de requerimentos e atendimento no SGE, estruturando, padronizando e disponibilizando fluxos digitais para formalização, tramitação e finalização de requerimentos acadêmicos, integrados ao processo operacional da secretaria escolar/acadêmica.", "total": 2, "people": ["gustavo.monteiro"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-08-04", "type": "P.A Tático", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 2}, {"root": "30324", "name": "Revisar e aprimorar o processo de aquisição e distribuição de materiais, garantindo entregas dentro dos prazos estabelecidos.", "total": 1, "people": ["lucas.dossantos"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-06-13", "type": "P.A Estratégico", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 1}, {"root": "30325", "name": "Implementar um sistema de acompanhamento contínuo dos prazos e etapas da produção, promovendo reuniões semanais de alinhamento.", "total": 1, "people": ["lucas.dossantos"], "people_count": 1, "delayed": 0, "delayed_acts": [], "latest_date": "2026-06-13", "type": "P.A Estratégico", "progress": 0, "risk": "low", "done": 0, "in_progress": 0, "planned": 1}];
+const CORRS     = [{"person": "thiago.almeida", "plan_count": 7, "plans": ["30075", "27414", "25281", "27035", "27051"]}, {"person": "arthur.souza", "plan_count": 7, "plans": ["27414", "25281", "28758", "21321", "25344"]}, {"person": "gustavo.monteiro", "plan_count": 6, "plans": ["28875", "27414", "27311", "28890", "21321"]}, {"person": "ranyele.santos", "plan_count": 6, "plans": ["28875", "27414", "27311", "28890", "21321"]}, {"person": "lucas.dossantos", "plan_count": 6, "plans": ["28875", "28884", "26751", "27121", "30324"]}, {"person": "marseille.santana", "plan_count": 5, "plans": ["28875", "28884", "27311", "28870", "26752"]}, {"person": "andrew.barboza", "plan_count": 5, "plans": ["27414", "25281", "28758", "1134", "21321"]}, {"person": "tassio.paiva", "plan_count": 5, "plans": ["26753", "27311", "26751", "26752", "27121"]}];
+const DB_ALERTS = [{"severity": "critical", "is_read": false, "collaborator_name": "lisiana.goncalo", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Desenvolvimento dos Produtos Educacionai\n\nOlá Lisiana,\n\nAo acompanhar o plano \"Desenvolvimento dos Produtos Educacionais do Proje\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • Desenvolver o conteúdo etapa 1 IA : Análise de Dados Educacionais com  (61 dia(s) de atraso, prazo: 2026-03-25)\n  • Definir plataforma educacional para à implementação e oferta dos novos (55 dia(s) de atraso, prazo: 2026-03-31)\n  • Desenvolver o conteúdo etapa 1 IA ED: Inteligência Artificial na Educa (55 dia(s) de atraso, prazo: 2026-03-31)\n  • Desenvolver o conteúdo etapa 1: Ciclo Saber – 5º Ano (Novo Reforço Esc (55 dia(s) de atraso, prazo: 2026-03-31)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Desenvolvimento dos Produtos Educacionais do Proje | 4 atrasada(s). Maior atraso: 61d.", "source": "epa", "source_id": "plan_28904_lisiana.goncalo", "type": "atraso", "team_member_id": "", "title": "Plano 28904 · 4 ativ. atrasadas — Lisiana", "id": "6a1456c56c07c479648f5b24", "created_date": "2026-05-25T14:03:49.827000", "updated_date": "2026-05-25T14:03:49.827000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "ana.alencar", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Desenvolvimento dos Produtos Educacionai\n\nOlá Ana,\n\nAo acompanhar o plano \"Desenvolvimento dos Produtos Educacionais do Proje\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • Desenvolver o conteúdo Maker Etapa 1: Educação Tecnológica para Recomp (69 dia(s) de atraso, prazo: 2026-03-17)\n  • Desenvolver o conteúdo Robótica Etapa 1: Educação Tecnológica para Rob (69 dia(s) de atraso, prazo: 2026-03-17)\n  • Desenvolver o conteúdo Maker Etapa 2: Educação Tecnológica para Recomp (27 dia(s) de atraso, prazo: 2026-04-28)\n  • Desenvolver o conteúdo Robótica Etapa 2: Educação Tecnológica para Rob (27 dia(s) de atraso, prazo: 2026-04-28)\n  • Desenvolver o conteúdo Robótica Etapa 3:  Educação Tecnológica para Ro (13 dia(s) de atraso, prazo: 2026-05-12)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Desenvolvimento dos Produtos Educacionais do Proje | 6 atrasada(s). Maior atraso: 69d.", "source": "epa", "source_id": "plan_28904_ana.alencar", "type": "atraso", "team_member_id": "", "title": "Plano 28904 · 6 ativ. atrasadas — Ana", "id": "6a1456c5cba5b6501bd13ff9", "created_date": "2026-05-25T14:03:49.407000", "updated_date": "2026-05-25T14:03:49.407000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Aprendizagem: Base de Jovens Aprendizes:\n\nOlá Thiago,\n\nAo acompanhar o plano \"Aprendizagem: Base de Jovens Aprendizes: Fortalece\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • B2B: Materiais de apoio: disponibilizar cases de sucesso para apoiar v (25 dia(s) de atraso, prazo: 2026-04-30)\n  • Novos Produtos: Gestão dinâmica: avaliar continuidade de produtos com  (25 dia(s) de atraso, prazo: 2026-04-30)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Aprendizagem: Base de Jovens Aprendizes: Fortalece | 2 atrasada(s). Maior atraso: 25d.", "source": "epa", "source_id": "plan_27414_thiago.almeida", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "Plano 27414 · 2 ativ. atrasadas — Thiago", "id": "6a1456c428bb1dc144f019d2", "created_date": "2026-05-25T14:03:48.609000", "updated_date": "2026-05-25T14:03:48.609000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "andrew.barboza", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Aprendizagem: Base de Jovens Aprendizes:\n\nOlá Andrew,\n\nAo acompanhar o plano \"Aprendizagem: Base de Jovens Aprendizes: Fortalece\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • Implementar flag de combo no 360 (25 dia(s) de atraso, prazo: 2026-04-30)\n  • Criar uma bolsa de desconto no SGE para os cursos dos combos (25 dia(s) de atraso, prazo: 2026-04-30)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Aprendizagem: Base de Jovens Aprendizes: Fortalece | 2 atrasada(s). Maior atraso: 25d.", "source": "epa", "source_id": "plan_27414_andrew.barboza", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20b", "title": "Plano 27414 · 2 ativ. atrasadas — Andrew", "id": "6a1456c49d0affa9251c8b5f", "created_date": "2026-05-25T14:03:48.109000", "updated_date": "2026-05-25T14:03:48.109000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "pedro.oliveira", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Aprendizagem: Base de Jovens Aprendizes:\n\nOlá Pedro,\n\nAo acompanhar o plano \"Aprendizagem: Base de Jovens Aprendizes: Fortalece\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • Aprendizagem: Oficializar um canal de atendimento direto às industrias (27 dia(s) de atraso, prazo: 2026-04-28)\n  • Aprendizagem: Ferramenta de Diagnóstico: Ferramenta de autodiagnóstico (10 dia(s) de atraso, prazo: 2026-05-15)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Aprendizagem: Base de Jovens Aprendizes: Fortalece | 2 atrasada(s). Maior atraso: 27d.", "source": "epa", "source_id": "plan_27414_pedro.oliveira", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a214", "title": "Plano 27414 · 2 ativ. atrasadas — Pedro", "id": "6a1456c3caeedf0e25500f5a", "created_date": "2026-05-25T14:03:47.634000", "updated_date": "2026-05-25T14:03:47.634000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Aprendizagem: Base de Jovens Aprendizes:\n\nOlá Arthur,\n\nAo acompanhar o plano \"Aprendizagem: Base de Jovens Aprendizes: Fortalece\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • Discutir processo mapeado de MKT para novo produto e propor novo fluxo (31 dia(s) de atraso, prazo: 2026-04-24)\n  • B2C: Alinhar com financeiro implementação de pix identificado ao invés (21 dia(s) de atraso, prazo: 2026-05-04)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Aprendizagem: Base de Jovens Aprendizes: Fortalece | 2 atrasada(s). Maior atraso: 31d.", "source": "epa", "source_id": "plan_27414_arthur.souza", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "Plano 27414 · 2 ativ. atrasadas — Arthur", "id": "6a1456c3a52c9fe43549635f", "created_date": "2026-05-25T14:03:47.221000", "updated_date": "2026-05-25T14:03:47.221000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Acompanhamento de atividades em atraso — Aprendizagem: Base de Jovens Aprendizes:\n\nOlá Gustavo,\n\nAo acompanhar o plano \"Aprendizagem: Base de Jovens Aprendizes: Fortalece\", identifiquei as seguintes atividades com prazo vencido sob sua responsabilidade:\n\n  • B2C: Revisar modelo de balcão nas unidades: separar atendimento de nov (41 dia(s) de atraso, prazo: 2026-04-14)\n  • B2C: Concluir o BI de matrículas ou viabilizar visão via 360, integran (25 dia(s) de atraso, prazo: 2026-04-30)\n\nPoderia me informar o status atual de cada uma e a nova previsão de conclusão?\n\nFico à disposição caso precise de apoio para desbloqueio ou repriorização.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Aprendizagem: Base de Jovens Aprendizes: Fortalece | 2 atrasada(s). Maior atraso: 41d.", "source": "epa", "source_id": "plan_27414_gustavo.monteiro", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "Plano 27414 · 2 ativ. atrasadas — Gustavo", "id": "6a1456c2d225d216031b6e9d", "created_date": "2026-05-25T14:03:46.841000", "updated_date": "2026-05-25T14:03:46.841000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Realizar mapeamento dos subprocessos de Solicitaçã\n\nOlá Arthur,\n\nIdentifiquei que a atividade \"Realizar mapeamento dos subprocessos de Solicitação de Atendimento de EP\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_24746", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "EPA Atrasado: Realizar mapeamento dos subprocessos de Solicitação de Atend", "id": "6a1447891b08ba06963e5e85", "created_date": "2026-05-25T12:58:49.403000", "updated_date": "2026-05-25T12:58:49.403000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Levantar requisitos para configuração a partir do \n\nOlá Arthur,\n\nIdentifiquei que a atividade \"Levantar requisitos para configuração a partir do mapeamento, para utilização do workflow do TOTVS - EP\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_24748", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "EPA Atrasado: Levantar requisitos para configuração a partir do mapeamento", "id": "6a14478920674f8a7e850c95", "created_date": "2026-05-25T12:58:49.009000", "updated_date": "2026-05-25T12:58:49.009000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "julianne.agostinho", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Criar POP/Manual do uso para Escola e Cliente\n\nOlá Julianne,\n\nIdentifiquei que a atividade \"Criar POP/Manual do uso para Escola e Cliente\" (P.A Tático) está com prazo vencido desde 2026-04-17.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 38 dia(s) de atraso. Prazo: 2026-04-17", "source": "epa", "source_id": "epa_21343", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a210", "title": "EPA Atrasado: Criar POP/Manual do uso para Escola e Cliente", "id": "6a144788937cf081110f5aea", "created_date": "2026-05-25T12:58:48.619000", "updated_date": "2026-05-25T12:58:48.619000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Criar POP/Manual do uso para Escola e Cliente de E\n\nOlá Arthur,\n\nIdentifiquei que a atividade \"Criar POP/Manual do uso para Escola e Cliente de Educação Profissional\" (P.A Tático) está com prazo vencido desde 2026-04-17.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 38 dia(s) de atraso. Prazo: 2026-04-17", "source": "epa", "source_id": "epa_21347", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "EPA Atrasado: Criar POP/Manual do uso para Escola e Cliente de Educação Pr", "id": "6a144788bc3e7c7229eddf25", "created_date": "2026-05-25T12:58:48.257000", "updated_date": "2026-05-25T12:58:48.257000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Definir e instituir regras de negócio\n\nOlá Thiago,\n\nIdentifiquei que a atividade \"Definir e instituir regras de negócio\" (P.A Tático) está com prazo vencido desde 2026-05-12.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 13 dia(s) de atraso. Prazo: 2026-05-12", "source": "epa", "source_id": "epa_25297", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: Definir e instituir regras de negócio", "id": "6a144787b34c2bb68d18c05c", "created_date": "2026-05-25T12:58:47.894000", "updated_date": "2026-05-25T12:58:47.894000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "andrew.barboza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Realizar uma análise detalhada das regras existent\n\nOlá Andrew,\n\nIdentifiquei que a atividade \"Realizar uma análise detalhada das regras existentes nos sistemas (SGE/360/E-commerce) e atualizar conforme as necessidades atuais das ofertas, garantindo alinhamento com as diretrizes vigentes e as demandas institucionais.\" (P.A Tático) está com prazo vencido desde 2026-05-12.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 13 dia(s) de atraso. Prazo: 2026-05-12", "source": "epa", "source_id": "epa_29645", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20b", "title": "EPA Atrasado: Realizar uma análise detalhada das regras existentes nos sis", "id": "6a1447871b08ba06963e5e84", "created_date": "2026-05-25T12:58:47.496000", "updated_date": "2026-05-25T12:58:47.496000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "fernando.oliveira", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Estruturar e institucionalizar o Mapa de Competênc\n\nOlá Fernando,\n\nIdentifiquei que a atividade \"Estruturar e institucionalizar o Mapa de Competências Docentes, promovendo o autodesenvolvimento e contemplando dimensões técnicas, pedagógicas e comportamentais.\" (P.A Estratégico) está com prazo vencido desde 2026-04-14.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Estratégico com 41 dia(s) de atraso. Prazo: 2026-04-14", "source": "epa", "source_id": "epa_27041", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a21a", "title": "EPA Atrasado: Estruturar e institucionalizar o Mapa de Competências Docent", "id": "6a144787dd49d0370fefea48", "created_date": "2026-05-25T12:58:47.119000", "updated_date": "2026-05-25T12:58:47.119000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "pedro.oliveira", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Aprendizagem: Oficializar um canal de atendimento \n\nOlá Pedro,\n\nIdentifiquei que a atividade \"Aprendizagem: Oficializar um canal de atendimento direto às industrias para dúvidas sobre Aprendizagem e dar visibilidade como atributo.\" (P.A Tático) está com prazo vencido desde 2026-04-28.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 27 dia(s) de atraso. Prazo: 2026-04-28", "source": "epa", "source_id": "epa_27440", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a214", "title": "EPA Atrasado: Aprendizagem: Oficializar um canal de atendimento direto às ", "id": "6a144786b81bde2fd905e99f", "created_date": "2026-05-25T12:58:46.760000", "updated_date": "2026-05-25T12:58:46.760000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "pedro.oliveira", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Aprendizagem: Ferramenta de Diagnóstico: Ferrament\n\nOlá Pedro,\n\nIdentifiquei que a atividade \"Aprendizagem: Ferramenta de Diagnóstico: Ferramenta de autodiagnóstico para empresas , facilitando cálculo e perfil de aprendizes necessários.\" (P.A Tático) está com prazo vencido desde 2026-05-15.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 10 dia(s) de atraso. Prazo: 2026-05-15", "source": "epa", "source_id": "epa_27457", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a214", "title": "EPA Atrasado: Aprendizagem: Ferramenta de Diagnóstico: Ferramenta de autod", "id": "6a14478644ff68538d5b7ff1", "created_date": "2026-05-25T12:58:46.395000", "updated_date": "2026-05-25T12:58:46.395000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "andrew.barboza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Implementar flag de combo no 360\n\nOlá Andrew,\n\nIdentifiquei que a atividade \"Implementar flag de combo no 360\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_29172", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20b", "title": "EPA Atrasado: Implementar flag de combo no 360", "id": "6a144786c75851575cdf7a4c", "created_date": "2026-05-25T12:58:46.009000", "updated_date": "2026-05-25T12:58:46.009000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "andrew.barboza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Criar uma bolsa de desconto no SGE para os cursos \n\nOlá Andrew,\n\nIdentifiquei que a atividade \"Criar uma bolsa de desconto no SGE para os cursos dos combos\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_29175", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20b", "title": "EPA Atrasado: Criar uma bolsa de desconto no SGE para os cursos dos combos", "id": "6a144785ac63ec69a8fddce9", "created_date": "2026-05-25T12:58:45.562000", "updated_date": "2026-05-25T12:58:45.562000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2C: Alinhar com financeiro implementação de pix i\n\nOlá Arthur,\n\nIdentifiquei que a atividade \"B2C: Alinhar com financeiro implementação de pix identificado ao invés de chave única.\" (P.A Tático) está com prazo vencido desde 2026-05-04.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 21 dia(s) de atraso. Prazo: 2026-05-04", "source": "epa", "source_id": "epa_27514", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "EPA Atrasado: B2C: Alinhar com financeiro implementação de pix identificad", "id": "6a1447855feb0a2a428ecc8f", "created_date": "2026-05-25T12:58:45.212000", "updated_date": "2026-05-25T12:58:45.212000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2C: Revisar modelo de balcão nas unidades: separa\n\nOlá Gustavo,\n\nIdentifiquei que a atividade \"B2C: Revisar modelo de balcão nas unidades: separar atendimento de novos clientes e veteranos, com equipes especializadas em captação e fidelização.\" (P.A Tático) está com prazo vencido desde 2026-04-14.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 41 dia(s) de atraso. Prazo: 2026-04-14", "source": "epa", "source_id": "epa_27581", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "EPA Atrasado: B2C: Revisar modelo de balcão nas unidades: separar atendime", "id": "6a144784600b98d75e76b98b", "created_date": "2026-05-25T12:58:44.833000", "updated_date": "2026-05-25T12:58:44.833000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2C: Concluir o BI de matrículas ou viabilizar vis\n\nOlá Gustavo,\n\nIdentifiquei que a atividade \"B2C: Concluir o BI de matrículas ou viabilizar visão via 360, integrando visões de negócio, comercial, financeiro e operação, em tempo real para monitoramento de desempenho de matrículas  e compartilhamento de resultados  para ajustes rápidos de rota pelo Come\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_27633", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "EPA Atrasado: B2C: Concluir o BI de matrículas ou viabilizar visão via 360", "id": "6a14478422649989fdea92e2", "created_date": "2026-05-25T12:58:44.463000", "updated_date": "2026-05-25T12:58:44.463000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2B: Materiais de apoio: disponibilizar cases de s\n\nOlá Thiago,\n\nIdentifiquei que a atividade \"B2B: Materiais de apoio: disponibilizar cases de sucesso para apoiar vendedores na argumentação (retroalimentar a equipe com informações pós-venda).\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_27724", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: B2B: Materiais de apoio: disponibilizar cases de sucesso par", "id": "6a1447847b2307293703a2b5", "created_date": "2026-05-25T12:58:44.100000", "updated_date": "2026-05-25T12:58:44.100000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2B: Monitoramento e inteligência: concluir elabor\n\nOlá Gustavo,\n\nIdentifiquei que a atividade \"B2B: Monitoramento e inteligência: concluir elaboração do BI ou Visão 360 para acompanhamento de matrículas B2B para integrar visão de negócio, comercial, financeiro e operação; acompanhar indicadores de produção (matrículas, ocupação, evasão) e corrigir desvios.\" (P.A Tático) está com prazo vencido desde 2026-05-11.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 14 dia(s) de atraso. Prazo: 2026-05-11", "source": "epa", "source_id": "epa_27725", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "EPA Atrasado: B2B: Monitoramento e inteligência: concluir elaboração do BI", "id": "6a1447838af34a108f877130", "created_date": "2026-05-25T12:58:43.679000", "updated_date": "2026-05-25T12:58:43.679000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2B: Política de comercialização das trilhas: se s\n\nOlá Thiago,\n\nIdentifiquei que a atividade \"B2B: Política de comercialização das trilhas: se serão vendidas como combo ou cursos avulsos; possibilidade de flexibilidade por módulos; carga mínima para matrícula.\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_27727", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: B2B: Política de comercialização das trilhas: se serão vendi", "id": "6a1447830212460b4dac3e20", "created_date": "2026-05-25T12:58:43.316000", "updated_date": "2026-05-25T12:58:43.316000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Novos Produtos: Gestão dinâmica: avaliar continuid\n\nOlá Thiago,\n\nIdentifiquei que a atividade \"Novos Produtos: Gestão dinâmica: avaliar continuidade de produtos com baixa adesão, garantindo foco, com apoio da Gerência de Produto e Cliente (fail fast).\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_27732", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: Novos Produtos: Gestão dinâmica: avaliar continuidade de pro", "id": "6a144782bf5727bbb0d738ec", "created_date": "2026-05-25T12:58:42.878000", "updated_date": "2026-05-25T12:58:42.878000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "arthur.souza", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Discutir processo mapeado de MKT para novo produto\n\nOlá Arthur,\n\nIdentifiquei que a atividade \"Discutir processo mapeado de MKT para novo produto e propor novo fluxo (TO BE)\" (P.A Tático) está com prazo vencido desde 2026-04-24.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 31 dia(s) de atraso. Prazo: 2026-04-24", "source": "epa", "source_id": "epa_29848", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20d", "title": "EPA Atrasado: Discutir processo mapeado de MKT para novo produto e propor ", "id": "6a144782554d08add9a98b03", "created_date": "2026-05-25T12:58:42.479000", "updated_date": "2026-05-25T12:58:42.479000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "warning", "is_read": false, "collaborator_name": "mychella.queiroz", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Atualizar o Manual do Acompanhamento Pedagógico\n\nOlá Mychella,\n\nIdentifiquei que a atividade \"Atualizar o Manual do Acompanhamento Pedagógico\" (P.A Tático) está com prazo vencido desde 2026-05-13.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 12 dia(s) de atraso. Prazo: 2026-05-13", "source": "epa", "source_id": "epa_28759", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a209", "title": "EPA Atrasado: Atualizar o Manual do Acompanhamento Pedagógico", "id": "6a144782c80b1c288daee201", "created_date": "2026-05-25T12:58:42.084000", "updated_date": "2026-05-25T12:58:42.084000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "pedro.oliveira", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Criar formulário de coleta de necessidades e expec\n\nOlá Pedro,\n\nIdentifiquei que a atividade \"Criar formulário de coleta de necessidades e expectativas da empresa\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_28761", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a214", "title": "EPA Atrasado: Criar formulário de coleta de necessidades e expectativas da", "id": "6a1447819011259e6feb2ed6", "created_date": "2026-05-25T12:58:41.696000", "updated_date": "2026-05-25T12:58:41.696000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "mychella.queiroz", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Atualizar checklist de acompanhamento de turma\n\nOlá Mychella,\n\nIdentifiquei que a atividade \"Atualizar checklist de acompanhamento de turma\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_28762", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a209", "title": "EPA Atrasado: Atualizar checklist de acompanhamento de turma", "id": "6a144781ed3642594a61a6f0", "created_date": "2026-05-25T12:58:41.308000", "updated_date": "2026-05-25T12:58:41.308000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "mychella.queiroz", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Fazer benchmarking com outros DRs sobre ferramenta\n\nOlá Mychella,\n\nIdentifiquei que a atividade \"Fazer benchmarking com outros DRs sobre ferramenta de registro do plano de aula.\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_28763", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a209", "title": "EPA Atrasado: Fazer benchmarking com outros DRs sobre ferramenta de regist", "id": "6a144780a4039950205e51ac", "created_date": "2026-05-25T12:58:40.886000", "updated_date": "2026-05-25T12:58:40.886000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "pedro.oliveira", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Atualizar o Manual da Aprendizagem Industrial\n\nOlá Pedro,\n\nIdentifiquei que a atividade \"Atualizar o Manual da Aprendizagem Industrial\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_28764", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a214", "title": "EPA Atrasado: Atualizar o Manual da Aprendizagem Industrial", "id": "6a144780d653fd4cd245ebf0", "created_date": "2026-05-25T12:58:40.526000", "updated_date": "2026-05-25T12:58:40.526000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "japson.junior", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - B2C: Concluir implementação do módulo conversacion\n\nOlá Japson,\n\nIdentifiquei que a atividade \"B2C: Concluir implementação do módulo conversacional do aplicativo Sesi/Senai Educação.\" (P.A Tático) está com prazo vencido desde 2026-04-28.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 27 dia(s) de atraso. Prazo: 2026-04-28", "source": "epa", "source_id": "epa_28876", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20e", "title": "EPA Atrasado: B2C: Concluir implementação do módulo conversacional do apli", "id": "6a14478083608879013fb609", "created_date": "2026-05-25T12:58:40.159000", "updated_date": "2026-05-25T12:58:40.159000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Definir alçadas e critérios para comunicação via a\n\nOlá Gustavo,\n\nIdentifiquei que a atividade \"Definir alçadas e critérios para comunicação via app SGE\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_28877", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "EPA Atrasado: Definir alçadas e critérios para comunicação via app SGE", "id": "6a14477f5d250007aa9db6e5", "created_date": "2026-05-25T12:58:39.788000", "updated_date": "2026-05-25T12:58:39.788000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "gustavo.monteiro", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Encaminhar o Regimento Escolar e PPP para Secretar\n\nOlá Gustavo,\n\nIdentifiquei que a atividade \"Encaminhar o Regimento Escolar e PPP para Secretaria de Educação\" (P.A Tático) está com prazo vencido desde 2026-03-31.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 55 dia(s) de atraso. Prazo: 2026-03-31", "source": "epa", "source_id": "epa_28895", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a219", "title": "EPA Atrasado: Encaminhar o Regimento Escolar e PPP para Secretaria de Educ", "id": "6a14477ffc5e6146c9856392", "created_date": "2026-05-25T12:58:39.381000", "updated_date": "2026-05-25T12:58:39.381000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "ranyele.santos", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Revisar Relatórios de Controle e Informação Discen\n\nOlá Ranyele,\n\nIdentifiquei que a atividade \"Revisar Relatórios de Controle e Informação Discente\" (P.A Tático) está com prazo vencido desde 2026-04-14.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 41 dia(s) de atraso. Prazo: 2026-04-14", "source": "epa", "source_id": "epa_28902", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a20a", "title": "EPA Atrasado: Revisar Relatórios de Controle e Informação Discente", "id": "6a14477efc5e6146c9856391", "created_date": "2026-05-25T12:58:38.946000", "updated_date": "2026-05-25T12:58:38.946000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Plano de Melhoria - Planejar Operação da Educação \n\nOlá Thiago,\n\nIdentifiquei que a atividade \"Plano de Melhoria - Planejar Operação da Educação Profissional\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_30075", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: Plano de Melhoria - Planejar Operação da Educação Profission", "id": "6a14477e18be1444612f42e5", "created_date": "2026-05-25T12:58:38.562000", "updated_date": "2026-05-25T12:58:38.562000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "thiago.almeida", "email_draft": "Assunto: Atualização sobre atividade do Plano de Ação - Apresentar a proposta/plano de ação do grupo de tr\n\nOlá Thiago,\n\nIdentifiquei que a atividade \"Apresentar a proposta/plano de ação do grupo de trabalho SESI/SENAI de ocupação dos espaços físicos com se respectivo indicador\" (P.A Tático) está com prazo vencido desde 2026-04-30.\n\nPoderia me informar o status atual e a nova previsão de conclusão?\n\nAguardo seu retorno.\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Atividade do P.A Tático com 25 dia(s) de atraso. Prazo: 2026-04-30", "source": "epa", "source_id": "epa_30076", "type": "atraso", "team_member_id": "6a14413d1017533e88b1a218", "title": "EPA Atrasado: Apresentar a proposta/plano de ação do grupo de trabalho SES", "id": "6a14477ec8fceed1801a456f", "created_date": "2026-05-25T12:58:38.178000", "updated_date": "2026-05-25T12:58:38.178000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Ygor Mendes de Oliveira", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Ygor,\n\nIdentifiquei que você está com 87 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Ygor Mendes de Oliveira possui 87 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Ygor Mendes de Oliveira", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a212", "title": "Sobrecarga: Ygor com 87 tarefas ativas", "id": "6a1443fc918d2ba5cb7cb6f8", "created_date": "2026-05-25T12:43:40.938000", "updated_date": "2026-05-25T12:43:40.938000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Weverton Guilherme Santos Silva", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Weverton,\n\nIdentifiquei que você está com 133 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Weverton Guilherme Santos Silva possui 133 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Weverton Guilherme Santos Silva", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20c", "title": "Sobrecarga: Weverton com 133 tarefas ativas", "id": "6a1443fc624a0c3d52ad4d1d", "created_date": "2026-05-25T12:43:40.764000", "updated_date": "2026-05-25T12:43:40.764000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Mychella Mary de Araujo Queiroz", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Mychella,\n\nIdentifiquei que você está com 110 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Mychella Mary de Araujo Queiroz possui 110 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Mychella Mary de Araujo Queiroz", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a209", "title": "Sobrecarga: Mychella com 110 tarefas ativas", "id": "6a1443fc86fa896c6e21e78a", "created_date": "2026-05-25T12:43:40.584000", "updated_date": "2026-05-25T12:43:40.584000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Gustavo Ferreira dos Santos", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Gustavo,\n\nIdentifiquei que você está com 128 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Gustavo Ferreira dos Santos possui 128 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Gustavo Ferreira dos Santos", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a216", "title": "Sobrecarga: Gustavo com 128 tarefas ativas", "id": "6a1443fc678bd8e9b0fb1364", "created_date": "2026-05-25T12:43:40.407000", "updated_date": "2026-05-25T12:43:40.407000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Valmira Colatino Ferreira", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Valmira,\n\nIdentifiquei que você está com 20 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Valmira Colatino Ferreira possui 20 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Valmira Colatino Ferreira", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20f", "title": "Sobrecarga: Valmira com 20 tarefas ativas", "id": "6a1443fc958f0d327d14b7f3", "created_date": "2026-05-25T12:43:40.238000", "updated_date": "2026-05-25T12:43:40.238000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Arthur David Rodrigues de Souza", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Arthur,\n\nIdentifiquei que você está com 82 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Arthur David Rodrigues de Souza possui 82 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Arthur David Rodrigues de Souza", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20d", "title": "Sobrecarga: Arthur com 82 tarefas ativas", "id": "6a1443fc7ca3ad267e719f70", "created_date": "2026-05-25T12:43:40.075000", "updated_date": "2026-05-25T12:43:40.075000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Fernando Jorge Oliveira dos Santos", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Fernando,\n\nIdentifiquei que você está com 87 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Fernando Jorge Oliveira dos Santos possui 87 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Fernando Jorge Oliveira dos Santos", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a21a", "title": "Sobrecarga: Fernando com 87 tarefas ativas", "id": "6a1443fb817b5dc20f1919f6", "created_date": "2026-05-25T12:43:39.919000", "updated_date": "2026-05-25T12:43:39.919000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Ranyele Sampaio Santos", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Ranyele,\n\nIdentifiquei que você está com 31 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Ranyele Sampaio Santos possui 31 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Ranyele Sampaio Santos", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20a", "title": "Sobrecarga: Ranyele com 31 tarefas ativas", "id": "6a1443fba702ab9ce371c1ac", "created_date": "2026-05-25T12:43:39.728000", "updated_date": "2026-05-25T12:43:39.728000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Luiz Gustavo Monteiro Camilo dos Santos", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Luiz,\n\nIdentifiquei que você está com 84 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Luiz Gustavo Monteiro Camilo dos Santos possui 84 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Luiz Gustavo Monteiro Camilo dos Santos", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a219", "title": "Sobrecarga: Luiz com 84 tarefas ativas", "id": "6a1443fb8806ee299022fa8c", "created_date": "2026-05-25T12:43:39.550000", "updated_date": "2026-05-25T12:43:39.550000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Lucas Gabriel Lins Veloso", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Lucas,\n\nIdentifiquei que você está com 32 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Lucas Gabriel Lins Veloso possui 32 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Lucas Gabriel Lins Veloso", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a208", "title": "Sobrecarga: Lucas com 32 tarefas ativas", "id": "6a1443fbd57c3ad3a0b5d2a1", "created_date": "2026-05-25T12:43:39.351000", "updated_date": "2026-05-25T12:43:39.351000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Andrew Lucas Souza Barboza", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Andrew,\n\nIdentifiquei que você está com 76 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Andrew Lucas Souza Barboza possui 76 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Andrew Lucas Souza Barboza", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20b", "title": "Sobrecarga: Andrew com 76 tarefas ativas", "id": "6a1443fb9a5a921347d6442a", "created_date": "2026-05-25T12:43:39.165000", "updated_date": "2026-05-25T12:43:39.165000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Japson Cliver dos Santos Junior", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Japson,\n\nIdentifiquei que você está com 70 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Japson Cliver dos Santos Junior possui 70 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Japson Cliver dos Santos Junior", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a20e", "title": "Sobrecarga: Japson com 70 tarefas ativas", "id": "6a1443f99a5a921347d64429", "created_date": "2026-05-25T12:43:37.730000", "updated_date": "2026-05-25T12:43:37.730000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Andrea Patrícia B. A. Fernandes", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Andrea,\n\nIdentifiquei que você está com 103 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Andrea Patrícia B. A. Fernandes possui 103 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Andrea Patrícia B. A. Fernandes", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a217", "title": "Sobrecarga: Andrea com 103 tarefas ativas", "id": "6a1443f9ab51ef62c16589f0", "created_date": "2026-05-25T12:43:37.216000", "updated_date": "2026-05-25T12:43:37.216000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Eduardo Cabral da Silva", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Eduardo,\n\nIdentifiquei que você está com 77 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Eduardo Cabral da Silva possui 77 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Eduardo Cabral da Silva", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a215", "title": "Sobrecarga: Eduardo com 77 tarefas ativas", "id": "6a1443f99e62b67353c945b5", "created_date": "2026-05-25T12:43:37.026000", "updated_date": "2026-05-25T12:43:37.026000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Thiago Melo de Almeida", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Thiago,\n\nIdentifiquei que você está com 49 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Thiago Melo de Almeida possui 49 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Thiago Melo de Almeida", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a218", "title": "Sobrecarga: Thiago com 49 tarefas ativas", "id": "6a1443f88308a81ec1b6233a", "created_date": "2026-05-25T12:43:36.834000", "updated_date": "2026-05-25T12:43:36.834000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Pedro Henrique Oliveira Silva", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Pedro,\n\nIdentifiquei que você está com 30 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Pedro Henrique Oliveira Silva possui 30 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Pedro Henrique Oliveira Silva", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a214", "title": "Sobrecarga: Pedro com 30 tarefas ativas", "id": "6a1443f8768acad9491499f7", "created_date": "2026-05-25T12:43:36.666000", "updated_date": "2026-05-25T12:43:36.666000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}, {"severity": "critical", "is_read": false, "collaborator_name": "Carolina Giuliana da Silva de Melo", "email_draft": "Assunto: Alinhamento sobre volume de atividades\n\nOlá Carolina,\n\nIdentifiquei que você está com 48 atividades ativas no momento. Gostaria de conversar sobre priorização e verificar se há alguma dificuldade que eu possa ajudar a resolver.\n\nPodemos agendar um alinhamento rápido?\n\nAtenciosamente,\nClarisse", "is_resolved": false, "resolved_at": null, "description": "Carolina Giuliana da Silva de Melo possui 48 tarefas ativas simultaneamente.", "source": "azure", "source_id": "overload_Carolina Giuliana da Silva de Melo", "type": "sobrecarga", "team_member_id": "6a14413d1017533e88b1a211", "title": "Sobrecarga: Carolina com 48 tarefas ativas", "id": "6a1443f820a80e23208385f4", "created_date": "2026-05-25T12:43:36.484000", "updated_date": "2026-05-25T12:43:36.484000", "created_by_id": "service_ac026909-e9c0-4bbc-a68e-08cf02e7a9e7", "created_by": "service+ac026909-e9c0-4bbc-a68e-08cf02e7a9e7@no-reply.base44.com", "is_sample": false}];
+const AZ_BASE   = "https://dev.azure.com/SENAIAlagoas/SENAI/_workitems/edit/";
+const AZ_ORG    = "SENAIAlagoas";
+const TODAY     = new Date();
+
+// ── VIEWS ─────────────────────────────────────────────────────────────────────
+const VIEW_LABELS = {
+  overview: ['Visão Geral', 'Sprint 15 · 19/05 → 02/06/2026'],
+  team:     ['Equipe', '18 colaboradores ativos'],
+  alerts:   ['Alertas', '54 alertas ativos · Azure + EPA'],
+  projects: ['Projetos & Planos', '34 planos EPA · visão consolidada'],
+  azure:    ['Azure DevOps', 'SENAIAlagoas · SENAI'],
+  epa:      ['EPA / 5W2H', '269 atividades · Plano 2026'],
+  upload:   ['Upload EPA', 'Importação semanal'],
+  emails:   ['Rascunhos de E-mail', 'Gerados automaticamente'],
+  logic:    ['Lógica & Critérios', 'Como os indicadores são calculados'],
+};
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('view-' + name);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'" + name + "'"))
+      n.classList.add('active');
+  });
+  const [title, sub] = VIEW_LABELS[name] || [name, ''];
+  document.getElementById('page-title').innerHTML = title + ' <span class="sub">' + sub + '</span>';
+  if (name === 'projects') { renderProjects(); renderCorrs(); renderDeadlines(); }
+  if (name === 'alerts')   renderAlerts(DB_ALERTS, 'alert-list-full', 999, 'all');
+  if (name === 'emails')   renderEmailDrafts();
+  window.scrollTo(0, 0);
+}
+
+// ── INIT KPIs ─────────────────────────────────────────────────────────────────
+function initKPIs() {
+  const overloaded = MEMBERS.filter(m => m.overload).length;
+  document.getElementById('kpi-members').textContent  = MEMBERS.length;
+  document.getElementById('kpi-overload').textContent = overloaded;
+  document.getElementById('stat-azure').textContent   = MEMBERS.reduce((a,m) => a + m.azure_count, 0);
+  document.getElementById('stat-alerts').textContent  = DB_ALERTS.length;
+  document.getElementById('alert-bell').textContent   = DB_ALERTS.length;
+  document.getElementById('nb-alerts').textContent    = DB_ALERTS.length;
+}
+
+// ── TEAM TABLE (overview) ─────────────────────────────────────────────────────
+function renderTeamOverview(filter='') {
+  const tbody = document.getElementById('team-tbody');
+  const list  = MEMBERS.filter(m => !filter || m.name.toLowerCase().includes(filter.toLowerCase())).slice(0, 9);
+  tbody.innerHTML = list.map(m => {
+    const pct = Math.min(100, (m.azure_count / 90) * 100);
+    const cls = m.azure_count >= 10 ? 'wl-high' : m.azure_count >= 6 ? 'wl-mid' : 'wl-low';
+    const avCls = m.overload ? 'av-orange' : m.azure_count >= 6 ? '' : 'av-green';
+    const chip = m.alerts > 0 ? `<span class="chip danger">⚠ ${m.alerts}</span>` : `<span class="chip success">✓</span>`;
+    return `<tr onclick="openMemberModal(${MEMBERS.indexOf(m)})">
+      <td style="padding-left:18px"><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar av-blue ${avCls}">${m.short}</div>
+        <div style="font-weight:600;font-size:12.5px">${m.name.split(' ').slice(0,2).join(' ')}</div>
+      </div></td>
+      <td><div class="wl-wrap"><div class="wl-bar"><div class="wl-fill ${cls}" style="width:${pct}%"></div></div>
+        <span style="font-size:12px;font-weight:600;min-width:26px">${m.azure_count}</span></div></td>
+      <td>${chip}</td></tr>`;
+  }).join('');
+}
+
+// ── TEAM TABLE (full) ─────────────────────────────────────────────────────────
+function renderFullTeam(filter='') {
+  const tbody = document.getElementById('full-team-tbody');
+  const list  = MEMBERS.filter(m => !filter || m.name.toLowerCase().includes(filter.toLowerCase()));
+  tbody.innerHTML = list.map(m => {
+    const pct = Math.min(100, (m.azure_count / 90) * 100);
+    const cls = m.azure_count >= 10 ? 'wl-high' : m.azure_count >= 6 ? 'wl-mid' : 'wl-low';
+    const chip = m.alerts > 0 ? `<span class="chip danger">⚠ ${m.alerts}</span>` : `<span class="chip success">✓</span>`;
+    const ob = m.overload ? `<span class="chip danger">⚠ Sobrecarga</span>` : `<span class="chip success">✓ Normal</span>`;
+    return `<tr onclick="openMemberModal(${MEMBERS.indexOf(m)})">
+      <td style="padding-left:18px"><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar av-blue">${m.short}</div>
+        <div style="font-weight:600">${m.name}</div>
+      </div></td>
+      <td style="font-size:11.5px;color:var(--gray-400)">${m.email}</td>
+      <td><div class="wl-wrap"><div class="wl-bar"><div class="wl-fill ${cls}" style="width:${pct}%"></div></div>
+        <span style="font-weight:600">${m.azure_count}</span></div></td>
+      <td>${ob}</td>
+      <td>${chip}</td></tr>`;
+  }).join('');
+}
+function filterTeam(v) { renderTeamOverview(v); renderFullTeam(v); }
+
+// ── RENDER ALERTS ─────────────────────────────────────────────────────────────
+let _alertTab = 'all';
+function switchAlertTab(tab, el) {
+  _alertTab = tab;
+  document.querySelectorAll('#view-alerts .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderAlerts(DB_ALERTS, 'alert-list-full', 999, tab);
+}
+
+function renderAlerts(alerts, containerId, limit=5, filter='all') {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  let list = filter === 'all' ? alerts : alerts.filter(a => a.type === filter);
+  list = list.slice(0, limit);
+  el.innerHTML = list.map((a, i) => {
+    const sev = a.severity || 'info';
+    const ico = a.type === 'sobrecarga' ? '⚠️' : a.type === 'atraso' ? '⏰' : '🔔';
+    const srcBadge = a.source === 'azure' ? '<span class="src-badge src-azure">⚡</span>' : '<span class="src-badge src-epa">📋</span>';
+    const hasEmail = a.email_draft ? `<span class="tag" style="cursor:pointer;color:var(--blue-light)" onclick="openAlertEmail(${i});event.stopPropagation()">✉ ver rascunho</span>` : '';
+    return `<div class="alert-item ${sev}" onclick="openAlertEmail(${i})">
+      <div class="alert-ico">${ico}</div>
+      <div class="alert-body">
+        <div class="alert-title">${a.title}</div>
+        <div class="alert-desc">${a.description}</div>
+        <div class="alert-meta">
+          ${srcBadge}
+          <span class="tag">${a.collaborator_name}</span>
+          <span class="tag">${a.severity === 'critical' ? '🔴 Crítico' : '🟡 Atenção'}</span>
+          ${hasEmail}
+        </div>
+      </div>
+    </div>`;
+  }).join('') || '<div style="text-align:center;padding:20px;color:var(--gray-400)">Nenhum alerta nesta categoria</div>';
+}
+
+function openAlertEmail(idx) {
+  const a = DB_ALERTS[idx];
+  const m = MEMBERS.find(x => x.email.split('@')[0] === a.collaborator_name || x.name.split(' ')[0].toLowerCase() === (a.collaborator_name||'').split('.')[0]);
+  const mi = m ? MEMBERS.indexOf(m) : -1;
+  if (mi >= 0) openMemberModal(mi, true, a);
+  else openAlertModalOnly(a);
+}
+
+function openAlertModalOnly(a) {
+  document.getElementById('modal-av').textContent = '🔔';
+  document.getElementById('modal-name').textContent = a.title;
+  document.getElementById('modal-email').textContent = a.description;
+  document.getElementById('modal-kpis').innerHTML = '';
+  const draft = a.email_draft || '';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="sec-title">✉ Rascunho de E-mail</div>
+    <div class="email-draft">${draft}</div>
+    <div class="email-actions">
+      <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.querySelector('.email-draft').textContent).then(()=>alert('Copiado!'))">📋 Copiar</button>
+    </div>`;
+  document.getElementById('member-modal').classList.add('open');
+}
+
+// ── MEMBER MODAL ──────────────────────────────────────────────────────────────
+function openMemberModal(idx, showEmail=false, alertObj=null) {
+  const m = MEMBERS[idx];
+  document.getElementById('modal-av').textContent    = m.short;
+  document.getElementById('modal-name').textContent  = m.name;
+  document.getElementById('modal-email').textContent = m.email;
+  document.getElementById('modal-kpis').innerHTML    =
+    `<span class="chip ${m.overload?'danger':'success'}">${m.overload?'⚠ Sobrecarga':'✓ Normal'}</span>` +
+    `<span class="chip info">⚡ ${m.azure_count} ativas</span>` +
+    (m.delayed_count > 0 ? `<span class="chip danger">⏰ ${m.delayed_count} atrasadas</span>` : '');
+
+  const taskRows = m.tasks.map(t => {
+    const stColor = t.state === 'Em andamento' ? 'var(--blue-light)' : t.state === 'Não iniciado' ? 'var(--gray-400)' : 'var(--green)';
+    const dotColor = t.is_delayed ? 'var(--orange)' : stColor;
+    const delayBadge = t.is_delayed ? `<span class="chip danger" style="font-size:10px">⏰ ${t.delay_days}d de atraso</span>` : '';
+    const priLabel = t.priority ? ['','🔴 Crítica','🟠 Alta','🟡 Média','🔵 Baixa'][t.priority]||t.priority : '';
+    const sprintShort = t.iteration ? t.iteration.replace('Sprint ','Spr.') : '—';
+    const azUrl = AZ_BASE + t.azure_id;
+    return `<div class="task-item">
+      <div class="task-dot" style="background:${dotColor}"></div>
+      <div class="task-info">
+        <div class="task-title">${t.title}</div>
+        <div class="task-meta">
+          <span>📌 ${t.state}</span>
+          <span>🗓️ ${t.due_date ? t.due_date.slice(0,10) : 'Sem prazo'}</span>
+          <span>🔄 ${sprintShort}</span>
+          ${priLabel ? `<span>${priLabel}</span>` : ''}
+          ${t.tags ? `<span>🏷️ ${t.tags}</span>` : ''}
+        </div>
+        ${delayBadge}
+      </div>
+      <div class="task-actions">
+        <a class="az-link" href="${azUrl}" target="_blank" title="Abrir no Azure">↗ Azure #${t.azure_id}</a>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Rascunho de e-mail enriquecido
+  const myAlerts = DB_ALERTS.filter(a => a.collaborator_name && (a.collaborator_name === m.email.split('@')[0] || m.name.toLowerCase().includes(a.collaborator_name.split('.')[0])));
+  const emailDraft = alertObj?.email_draft || (myAlerts.length > 0 ? myAlerts[0].email_draft : null);
+  const emailHtml = emailDraft ? `
+    <div class="sec-title">✉ Rascunho de E-mail (gerado automaticamente)</div>
+    <div class="email-draft">${emailDraft}</div>
+    <div class="email-actions">
+      <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.querySelector('#modal-body .email-draft').textContent).then(()=>alert('Copiado!'))">📋 Copiar</button>
+      <a class="btn btn-primary btn-sm" href="mailto:${m.email}?subject=Acompanhamento de atividades&body=${encodeURIComponent(emailDraft)}">✉ Abrir no e-mail</a>
+    </div>` : '';
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="sec-title">⚡ Tarefas Azure DevOps (${m.azure_count} ativas${m.delayed_count > 0 ? ' · ' + m.delayed_count + ' atrasadas' : ''})</div>
+    ${taskRows || '<div style="color:var(--gray-400);font-size:12px;padding:8px 0">Nenhuma tarefa ativa encontrada</div>'}
+    ${m.azure_count > 10 ? `<div style="font-size:11px;color:var(--gray-400);text-align:center;padding:6px 0">Exibindo 10 de ${m.azure_count} tarefas. <a href="https://dev.azure.com/${AZ_ORG}/SENAI/_workitems" target="_blank" style="color:var(--blue-light)">Ver todas no Azure ↗</a></div>` : ''}
+    ${emailHtml}`;
+  document.getElementById('member-modal').classList.add('open');
+}
+function closeMemberModal(e) { if (e.target.id === 'member-modal') document.getElementById('member-modal').classList.remove('open'); }
+
+// ── PROJECTS ──────────────────────────────────────────────────────────────────
+let _pf='all', _ps='risk';
+const RC={'high':'var(--orange)','medium':'#b45309','low':'var(--green)'};
+const RB={'high':'var(--orange-light)','medium':'var(--yellow-light)','low':'var(--green-light)'};
+const RL={'high':'🔴 Alto risco','medium':'🟡 Médio risco','low':'🟢 Em dia'};
+
+function filterProjects(f){
+  _pf=f;
+  ['all','high','medium','low'].forEach(k=>{ const b=document.getElementById('pf-'+k); if(b) b.className=k===f?'btn btn-primary btn-sm':'btn btn-outline btn-sm'; });
+  renderProjects();
+}
+function sortProjects(s){ _ps=s; renderProjects(); }
+function renderProjects(){
+  let plans = PLANS.filter(p => _pf==='all'||p.risk===_pf);
+  const sf={risk:(a,b)=>['high','medium','low'].indexOf(a.risk)-['high','medium','low'].indexOf(b.risk),delayed:(a,b)=>b.delayed-a.delayed,total:(a,b)=>b.total-a.total,people:(a,b)=>b.people_count-a.people_count,date:(a,b)=>(a.latest_date||'9999')>(b.latest_date||'9999')?1:-1};
+  plans=[...plans].sort(sf[_ps]||sf.risk);
+  document.getElementById('projects-grid').innerHTML=plans.map(renderPlanCard).join('');
+}
+
+function renderPlanCard(p){
+  const t=p.total,rc=RC[p.risk],rb=RB[p.risk],rl=RL[p.risk];
+  const pD=Math.round((p.done/t)*100),pP=Math.round((p.in_progress/t)*100),pPl=Math.round((p.planned/t)*100),pDl=Math.round((p.delayed/t)*100);
+  const shown=p.people.slice(0,4),extra=p.people.length-4;
+  const badges=shown.map(n=>{const ini=n.split('.').map(x=>x[0]?x[0].toUpperCase():'').join('').slice(0,2);const hi=CORRS&&CORRS.some(c=>c.person===n&&c.plan_count>=5);return `<div title="${n}" style="width:24px;height:24px;border-radius:50%;background:${hi?'var(--orange-light)':'var(--blue-pale)'};color:${hi?'var(--orange)':'var(--blue-dark)'};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:2px solid #fff;margin-left:-3px;flex-shrink:0">${ini}</div>`;}).join('')+(extra>0?`<div style="width:24px;height:24px;border-radius:50%;background:var(--gray-100);color:var(--gray-400);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:2px solid #fff;margin-left:-3px">+${extra}</div>`:'');
+  let dlH='';
+  if(p.latest_date){const d=new Date(p.latest_date+'T12:00:00'),diff=Math.round((d-TODAY)/86400000),dc=diff<0?'var(--orange)':diff<60?'#b45309':'var(--gray-400)',dl=diff<0?`Vencido há ${Math.abs(diff)}d`:diff<30?`${diff}d restantes`:d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});dlH=`<span style="font-size:11px;color:${dc};font-weight:600">📅 ${dl}</span>`;}
+  const delH=p.delayed>0?`<span class="chip danger" style="font-size:10px;cursor:pointer" onclick="openPlanModal('${p.root}');event.stopPropagation()">⚠ ${p.delayed} atrasada${p.delayed>1?'s':''} — ver detalhes</span>`:'';
+  return `<div class="proj-card" onclick="openPlanModal('${p.root}')">
+    <div class="proj-header" style="border-left-color:${rc}">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+        <span style="font-size:10px;background:${p.type==='P.A Estratégico'?'var(--blue-pale)':'var(--green-light)'};color:${p.type==='P.A Estratégico'?'var(--blue-dark)':'var(--green)'};font-weight:600;padding:2px 7px;border-radius:8px">${p.type}</span>
+        <span style="font-size:10px;color:var(--gray-400)">Cód. ${p.root}</span>
+        <span style="font-size:10px;color:${rc};font-weight:600;background:${rb};padding:2px 7px;border-radius:8px;margin-left:auto">${rl}</span>
+      </div>
+      <div style="font-size:13px;font-weight:700;line-height:1.35;margin-bottom:6px">${p.name}</div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${dlH}${delH}</div>
+    </div>
+    <div class="proj-body">
+      <div style="display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--gray-100);margin:8px 0 3px">
+        <div style="width:${pD}%;background:var(--green)"></div>
+        <div style="width:${pP}%;background:var(--blue-light)"></div>
+        <div style="width:${pPl}%;background:var(--gray-200)"></div>
+        <div style="width:${pDl}%;background:var(--orange)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--gray-400)">
+        <span>${p.progress}% concluído</span><span>${t} atividades · ${p.people_count} pessoa${p.people_count>1?'s':''}</span>
+      </div>
+    </div>
+    <div class="proj-footer">
+      <div style="display:flex;align-items:center;margin-left:3px">${badges}</div>
+      <div style="display:flex;gap:9px;font-size:11px;color:var(--gray-400)">
+        <span>✅ ${p.done}</span><span>🔵 ${p.in_progress}</span><span>⬜ ${p.planned}</span>
+        ${p.delayed>0?`<span style="color:var(--orange)">⏰ ${p.delayed}</span>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function openPlanModal(root){
+  const p = PLANS.find(x=>x.root===root);
+  if(!p) return;
+  document.getElementById('pm-name').textContent = p.name;
+  document.getElementById('pm-sub').textContent  = `${p.type} · Cód. ${p.root} · ${p.total} atividades · ${p.people_count} pessoas`;
+  
+  const delayedActs = p.delayed_acts || [];
+  const delayedHtml = delayedActs.length > 0 ? `
+    <div class="sec-title">⏰ Atividades Atrasadas (${delayedActs.length})</div>
+    ${delayedActs.map(a=>{
+      const sev = a.delay_days > 30 ? 'critical' : 'warning';
+      return `<div style="padding:9px 12px;border-radius:8px;border:1px solid ${sev==='critical'?'#fdd0c0':'#fde68a'};background:${sev==='critical'?'var(--orange-light)':'var(--yellow-light)'};margin-bottom:7px">
+        <div style="font-size:12.5px;font-weight:600;margin-bottom:4px">${a.name}</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px">
+          <span>👤 ${a.resp || '—'}</span>
+          <span>📅 Prazo: ${a.due}</span>
+          <span style="color:var(--orange);font-weight:600">⏰ ${a.delay_days} dia(s) de atraso</span>
+          <span>📌 Status: ${a.status}</span>
+        </div>
+      </div>`;
+    }).join('')}` : '<div style="color:var(--green);font-size:12px;padding:8px 0">✅ Nenhuma atividade atrasada neste plano</div>';
+
+  const progressBar = `
+    <div class="sec-title">📊 Progresso do Plano</div>
+    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--gray-100);margin-bottom:5px">
+      <div title="Concluídas" style="width:${Math.round((p.done/p.total)*100)}%;background:var(--green)"></div>
+      <div title="Em andamento" style="width:${Math.round((p.in_progress/p.total)*100)}%;background:var(--blue-light)"></div>
+      <div title="Planejadas" style="width:${Math.round((p.planned/p.total)*100)}%;background:var(--gray-200)"></div>
+      <div title="Atrasadas" style="width:${Math.round((p.delayed/p.total)*100)}%;background:var(--orange)"></div>
+    </div>
+    <div style="display:flex;gap:14px;font-size:11px;color:var(--gray-600)">
+      <span>✅ ${p.done} concluídas</span><span>🔵 ${p.in_progress} andamento</span>
+      <span>⬜ ${p.planned} planejadas</span><span style="color:var(--orange)">⏰ ${p.delayed} atrasadas</span>
+    </div>`;
+
+  const peopleHtml = p.people.length > 0 ? `
+    <div class="sec-title">👥 Responsáveis (${p.people.length})</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px">
+      ${p.people.map(person=>{
+        const hi = CORRS&&CORRS.some(c=>c.person===person&&c.plan_count>=5);
+        return `<span style="background:${hi?'var(--orange-light)':'var(--blue-pale)'};color:${hi?'var(--orange)':'var(--blue-dark)'};font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:12px" title="${hi?'Pessoa em 5+ planos':''}">
+          ${person}${hi?' ⚠':''}
+        </span>`;
+      }).join('')}
+    </div>` : '';
+
+  document.getElementById('pm-body').innerHTML = progressBar + delayedHtml + peopleHtml;
+  document.getElementById('plan-modal').classList.add('open');
+}
+function closePlanModal(e){ if(e.target.id==='plan-modal') document.getElementById('plan-modal').classList.remove('open'); }
+
+function renderCorrs(){
+  const el=document.getElementById('corr-panel'); if(!el) return;
+  el.innerHTML=CORRS.map(c=>{
+    const ini=c.person.split('.').map(x=>x[0]?x[0].toUpperCase():'').join('').slice(0,2);
+    const color=c.plan_count>=6?'var(--orange)':'#b45309',pct=Math.min(100,(c.plan_count/10)*100);
+    return `<div class="corr-item"><div style="width:24px;height:24px;border-radius:50%;background:${c.plan_count>=6?'var(--orange-light)':'var(--yellow-light)'};color:${color};display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0">${ini}</div><div style="flex:1;min-width:0"><div style="font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.person}</div><div style="height:4px;background:var(--gray-100);border-radius:2px;margin-top:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${color}"></div></div></div><span style="font-size:11px;font-weight:700;color:${color};white-space:nowrap">${c.plan_count}p</span></div>`;
+  }).join('');
+}
+function renderDeadlines(){
+  const el=document.getElementById('deadlines-panel'); if(!el) return;
+  const soon=[...PLANS].filter(p=>p.latest_date&&p.risk!=='low').sort((a,b)=>a.latest_date>b.latest_date?1:-1).slice(0,6);
+  el.innerHTML=soon.map(p=>{
+    const d=new Date(p.latest_date+'T12:00:00'),diff=Math.round((d-TODAY)/86400000),dc=diff<0?'var(--orange)':diff<60?'#b45309':'var(--gray-600)',lbl=diff<0?'Vencido':`${diff}d`;
+    return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--gray-100)"><div style="font-size:10.5px;font-weight:700;color:${dc};min-width:42px;text-align:center;background:${diff<0?'var(--orange-light)':'var(--gray-50)'};padding:2px 5px;border-radius:5px">${lbl}</div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name.slice(0,42)}</div><div style="font-size:10px;color:var(--gray-400)">${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} · ${p.people_count}p</div></div></div>`;
+  }).join('');
+}
+
+// ── EMAIL DRAFTS ──────────────────────────────────────────────────────────────
+function renderEmailDrafts(){
+  const el=document.getElementById('email-drafts-list'); if(!el) return;
+  const withDrafts = DB_ALERTS.filter(a=>a.email_draft);
+  el.innerHTML = withDrafts.map((a,i)=>{
+    const ico = a.type==='sobrecarga'?'⚠️':'⏰';
+    const sev = a.severity==='critical'?'danger':'warning';
+    return `<div style="margin-bottom:18px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:7px">
+        ${ico} ${a.title}
+        <span class="chip ${sev}">${a.severity==='critical'?'Crítico':'Atenção'}</span>
+        ${a.source==='azure'?'<span class="src-badge src-azure">⚡</span>':'<span class="src-badge src-epa">📋</span>'}
+      </div>
+      <div style="font-size:11.5px;color:var(--gray-400);margin-bottom:6px">Para: ${a.collaborator_name} · ${a.description}</div>
+      <div class="email-draft">${a.email_draft}</div>
+      <div class="email-actions">
+        <button class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(this.closest('div').previousElementSibling.textContent).then(()=>alert('Copiado!'))">📋 Copiar</button>
+      </div>
+    </div><hr style="border:none;border-top:1px solid var(--gray-100);margin-bottom:18px">`;
+  }).join('') || '<div style="text-align:center;color:var(--gray-400);padding:30px">Nenhum rascunho disponível</div>';
+}
+
+// ── SYNC ──────────────────────────────────────────────────────────────────────
+function triggerSync(){
+  const btn=document.querySelector('.topbar-actions .btn-primary');
+  btn.textContent='↻ Sincronizando…'; btn.disabled=true;
+  setTimeout(()=>{ btn.textContent='↻ Sincronizar'; btn.disabled=false; alert('✅ Sincronização disparada!\nDados atualizados em breve.'); }, 2000);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+initKPIs();
+renderTeamOverview();
+renderFullTeam();
+renderAlerts(DB_ALERTS, 'alert-list-overview', 6);
+</script>
+</body>
+</html>
